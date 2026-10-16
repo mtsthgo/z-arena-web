@@ -32,9 +32,11 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%}
 .igrid{display:grid;gap:10px}.icard{background:#121826;border:1px solid #26303f;border-left:3px solid #37a6ff;padding:10px 12px}.icard.fav{border-left-color:#f2d64b}.icard h4{margin:0 0 6px;font-size:14px;color:#fff}
 .icard table{width:100%;font-size:11px;border-collapse:collapse}.icard td{padding:2px 0;color:#9fb0c8}.icard td+td{text-align:right;color:#e8ecf4}
 .icard button{margin-top:8px;background:#1c2536;color:#ddd;border:1px solid #33425a;padding:4px 8px;cursor:pointer;font-size:11px}
+
+#onlinePanel{display:none;position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,90vw);box-sizing:border-box;padding:24px;background:rgba(8,10,16,.97);border:1px solid #2b405c;border-top:3px solid #37a6ff;box-shadow:0 0 40px #000;color:#e8ecf4}#onlinePanel h2{margin:0 0 10px;color:#7cc4ff;letter-spacing:3px}#onlinePanel p{font-size:12px;color:#9aa8bd}#onlinePanel input{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:10px;background:#121826;border:1px solid #33425a;color:#fff}#onlinePanel .onlineActions{display:flex;gap:10px;margin-top:15px}#onlinePanel button{flex:1;padding:10px;background:#1c2536;color:#ddd;border:1px solid #33425a;cursor:pointer}#onlinePanel #onlineSearch{background:#237c39;color:white;border-color:#39a754}#onlinePanel #onlineStatus{min-height:16px}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="ui"></canvas>
-<div id="main"><div id="mbar"><button id="mInv" class="mb">INVENTARIO</button><button id="mPlay">PLAY</button><button id="mCfg" class="mb">AJUSTES</button></div><div id="mtitle">HvH ARENA<small>MIRAGE</small></div><div id="inv"></div><div id="mfoot">Esc = pausa / menú · M = menú · T = ajustes</div></div>
+<div id="main"><div id="mbar"><button id="mInv" class="mb">INVENTARIO</button><button id="mPlay">PLAY</button><button id="mOnline" class="mb">ONLINE 1v1</button><button id="mCfg" class="mb">AJUSTES</button></div><div id="mtitle">HvH ARENA<small>MIRAGE</small></div><div id="inv"></div><div id="mfoot">Esc = pausa / menú · M = menú · T = ajustes</div><section id="onlinePanel"><h2>ONLINE 1v1</h2><p>Ingresa la direccion WebSocket del Worker de Cloudflare.</p><input id="onlineUrl" type="url" placeholder="wss://tu-worker.workers.dev/ws"><input id="onlineName" maxlength="20" placeholder="Tu nombre"><div class="onlineActions"><button id="onlineSearch">BUSCAR PARTIDA</button><button id="onlineCancel">VOLVER</button></div><p id="onlineStatus">Listo para conectar</p></section></div>
 <div id="menu"><div id="mh">HvH Arena · Config <span>T / Insert para cerrar</span></div><div id="modelbar"><button id="modelLoad">Cargar modelo SAS (GLB)</button><button id="weaponLoad">Cargar armas GLB</button><input id="weaponFiles" type="file" accept=".glb,model/gltf-binary" multiple hidden><span id="weaponStatus">Armas del juego</span><input id="modelFile" type="file" accept=".glb,model/gltf-binary" hidden><span id="modelStatus">Modelo original</span></div><div id="tabs"></div><div id="opts"></div>
 <div id="note">El daño y los aciertos dependen de TU config y de la del rival: movimiento, resolver vs anti-aim, hitbox, hit chance mínimo.</div><div id="log"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -406,7 +408,7 @@ const randAA=()=>{const a={yawmode:Math.random()*5|0,spinspeed:6+(Math.random()*
 function mkEnt(name,team){const e={id:ents.length,name,team,x:0,y:0,z:0,vx:0,vz:0,vy:0,yaw:0,hp:100,alive:1,w:'revolver',own:{revolver:1,knife:1},cd:0,mag:8,res:{awp:30,scout:20,revolver:8,knife:0},mgs:{},rel:0,k:0,d:0,money:800,spin:0,js:1,jf:0,rnd:0,rt:0,vis:0,pit:0,fk:0,path:[],pi:0,stuck:0,react:.3,ph:0,jt:1,held:0,stand:0,shots:0,hits:0,dbg:'',cr:0,crT:0,ads:1,kick:0,rk:0,eng:0,asp:0,afw:0,alt:0,aair:0,land:0,wasAir:0,resp:0};
  e.m=makeChar(team);scene.add(e.m.g);ents.push(e);return e}
 const P=mkEnt('Player','CT');['xXx_Skeet','Onetap.su','aimware','skeet.cc'].forEach(n=>mkEnt(n,'CT'));['nixware','fatality','neverlose','gamesense','plaguecheat'].forEach(n=>mkEnt(n,'T'));
-const bots=ents.slice(1);bots.forEach((b,i)=>{b.aa={...BAA[i%BAA.length]};b.spin=Math.random()*6});
+const bots=ents.slice(1);bots.forEach((b,i)=>{b.aa={...BAA[i%BAA.length]};b.spin=Math.random()*6});let onlineMode=false,onlinePeer=null,onlineSocket=null,onlineStateClock=0,onlineShotId=0,onlineSeenShots=new Set();
 const score={CT:0,T:0};let S={st:'freeze',t:5,msg:'',rn:0,ls:{CT:0,T:0},reset:0},T=0,zoom=0,down=0,showScore=0,camPitch=.1;
 const tracers=[],fts=[],feed=[],flashes=[],sparks=[],hms=[],whms=[];
 const testBot=ents.find(e=>e.team==='T');let testMode=false,testSave=null;
@@ -416,7 +418,7 @@ function newRound(){
  if(S.reset){S.reset=0;S.rn=0;S.ls={CT:0,T:0};ents.forEach(e=>{e.money=800;e.own={revolver:1,knife:1};e.k=e.d=0})}
  S.st='freeze';S.t=5;S.msg='';let ci=0,ti=0;zoom=0;
  const ctS=[1,2,5,1][cfg.gameMode]||5,tS=[1,2,5,4][cfg.gameMode]||5;let ctN=0,tN=0;
- ents.forEach(e=>{e.alive=(e===P||(e.team==='CT'?ctN++<ctS-1:tN++<tS))?1:0;e.hp=100;e.y=e.vy=e.vx=e.vz=0;e.cd=0;e.rel=0;e.path=[];e.rk=0;e.cr=e.crT=0;e.kick=0;e.eng=0;e.m.g.visible=!!e.alive;
+ ents.forEach(e=>{e.alive=onlineMode?(e===P||e===onlinePeer?1:0):(e===P||(e.team==='CT'?ctN++<ctS-1:tN++<tS))?1:0;e.hp=100;e.y=e.vy=e.vx=e.vz=0;e.cd=0;e.rel=0;e.path=[];e.rk=0;e.cr=e.crT=0;e.kick=0;e.eng=0;e.m.g.visible=!!e.alive;
   if(e.team==='CT'){e.x=(13+ci++*2+.5)*CELL;e.z=3.5*CELL;e.yaw=0}else{e.x=(15+ti++*2+.5)*CELL;e.z=33.5*CELL;e.yaw=Math.PI}
   e.vis=e.yaw;
   if(e!==P){if(cfg.rerollaa)e.aa=randAA();
@@ -465,7 +467,7 @@ function botMove(b,dt){b.jt-=dt;if(b.stand){b.vx=b.vz=0;return}
  const t=b.path[b.pi],dx=t.x-b.x,dz=t.z-b.z,d=Math.hypot(dx,dz);if(d<.5){b.pi++;return}
  const sp=5.2*(WP[b.w].spd/250)*(1-.45*b.cr);b.yaw=Math.atan2(dx,dz);b.vx=dx/d*sp;b.vz=dz/d*sp;b.stuck=moveE(b,b.vx*dt,b.vz*dt)?0:b.stuck+dt;if(b.stuck>.6){b.path=[];b.stuck=0}}
 // anti-aim: el jugador usa cfg, cada bot usa su propio perfil e.aa
-function updAA(e,dt){const on=e===P?cfg.aa:(testMode&&e===testBot?cfg.testaa:cfg.botaa),fd=e===P?forceNow():0;
+function updAA(e,dt){if(onlineMode&&e===onlinePeer)return;const on=e===P?cfg.aa:(testMode&&e===testBot?cfg.testaa:cfg.botaa),fd=e===P?forceNow():0;
  if(!on){e.vis=fd?e.yaw+fd*Math.PI/2:e.yaw;e.pit=0;e.fk=0;return}
  const A=e===P?cfg:e.aa,m=A.yawmode;e.jf+=dt;e.rt+=dt;
  if(m===0){e.spin+=A.spinspeed*dt;e.vis=e.spin}
@@ -625,7 +627,7 @@ function calc(s,t,hb){const E=evasion(t),rs=s===P?[0,.45,.75][cfg.resolver]:cfg.
 function dealHit(s,t,hb,wt,bot,fix){const dist=Math.hypot(t.x-s.x,t.z-s.z);let d=fix!==undefined?fix:calcDmg(s.w,hb,wt,dist)*(.94+Math.random()*.12);
  if(fix===undefined&&s.w==='scout'&&hb===0&&Math.random()<.06)d*=.34; // casco: a veces la SSG no mata de un tiro a la cabeza (raro)
  d=Math.round(d*(bot?cfg.botdmg/100:1));t.hp-=d;
- if(s===P){const k=t.hp<=0;if(cfg.hitmarker)hms.push({life:.3,max:.3,hs:hb===0,kill:k});if(cfg.worldhm)whms.push({x:t.x,y:hbY(t,hb),z:t.z,life:1,hs:hb===0,kill:k});if(!k)hitSound(hb===0)}
+ if(s===P){if(onlineMode)onlineSend({type:'damage',id:++onlineShotId,d,hb,wt});const k=t.hp<=0;if(cfg.hitmarker)hms.push({life:.3,max:.3,hs:hb===0,kill:k});if(cfg.worldhm)whms.push({x:t.x,y:hbY(t,hb),z:t.z,life:1,hs:hb===0,kill:k});if(!k)hitSound(hb===0)}
  fts.push({x:t.x,y:t.y+1.9,z:t.z,txt:'-'+d,col:hb===0?'#ffe14a':'#fff',life:1});
  if(s===P)log(`Hit ${t.name} in the ${HBN[hb]} for ${d} (${Math.max(0,t.hp)} left)${wt>0?' [wallbang]':''}`,1);else if(t===P)log(`${s.name} te dio -${d}`,1);
  if(t.hp<=0&&t.alive)kill(s,t,hb,wt)}
@@ -777,7 +779,7 @@ function update(dt){T+=dt;CHT.value=T;ents.forEach(e=>updAA(e,dt));
  ents.forEach(e=>{const tg=e===P?(e.alive&&(crouchKey()||bindHeld('duckBind'))?1:0):e.crT;e.cr+=(tg-e.cr)*Math.min(1,dt*12)});
  if(P.alive)playerMove(dt);
  ents.forEach(e=>{if(e.alive){phys(e,dt);e.cd-=dt;if(e.rel>0&&(e.rel-=dt)<=0){if(e===P){const n=Math.min(WP[e.w].mag-e.mag,e.res[e.w]||0);e.mag+=n;e.res[e.w]-=n}else e.mag=WP[e.w].mag}}});
- bots.forEach(b=>{botShoot(b,dt);if(b.alive&&S.st!=='freeze'&&!testMode)botMove(b,dt)});legitAim(dt);playerShoot(dt);
+ if(!onlineMode)bots.forEach(b=>{botShoot(b,dt);if(b.alive&&S.st!=='freeze'&&!testMode)botMove(b,dt)});legitAim(dt);playerShoot(dt);
  if(testMode){P.mag=WP[P.w].mag;P.res[P.w]=WP[P.w].res;P.rel=0;testBot.vx=testBot.vz=0;if(testBot.alive)testBot.z=Math.min(70,38+cfg.testdist/.9);else if((testBot.resp-=dt)<=0){Object.assign(testBot,{alive:1,hp:100,y:0,vy:0,x:54,z:Math.min(70,38+cfg.testdist/.9)});testBot.m.g.visible=true}}
  ents.forEach(e=>animate(e,dt));applyWorld();applyFlat();updParticles(dt);
  updTracers(dt);updDeath(dt);
@@ -1046,6 +1048,18 @@ const showErr=(st,e)=>{console.error(e);st.textContent='Error: '+(e&&e.message||
 if(THREE.GLTFLoader&&window.EMB){const ld=new THREE.GLTFLoader();modelStatus.textContent='Modelo cuadrado (Minecraft)';weaponStatus.textContent='Cargando armas…';
 
  for(const k of GUNS)fixGLB(b64(EMB[k])).then(ab=>ld.parse(ab,'',g=>installWeaponModel(k,g),e=>showErr(weaponStatus,e))).catch(e=>showErr(weaponStatus,e))}else{modelStatus.textContent='No se pudo cargar GLTFLoader';weaponStatus.textContent='No se pudo cargar GLTFLoader'}
+
+const onlinePanel=document.getElementById('onlinePanel'),onlineStatus=document.getElementById('onlineStatus'),onlineUrlInput=document.getElementById('onlineUrl'),onlineNameInput=document.getElementById('onlineName');
+try{onlineUrlInput.value=localStorage.getItem('hvhOnlineUrl')||'';onlineNameInput.value=localStorage.getItem('hvhOnlineName')||''}catch(e){}
+function onlineSend(data){if(onlineSocket&&onlineSocket.readyState===WebSocket.OPEN)onlineSocket.send(JSON.stringify(data))}
+function onlineSendState(dt){onlineStateClock+=dt;if(onlineStateClock<.066)return;onlineStateClock=0;onlineSend({type:'state',p:{x:P.x,y:P.y,z:P.z,vx:P.vx,vy:P.vy,vz:P.vz,yaw:P.yaw,vis:P.vis,pit:P.pit,cr:P.cr,w:P.w,mag:P.mag,alive:!!P.alive,name:P.name}})}
+function onlineSetStatus(t){onlineStatus.textContent=t}
+function onlineOpen(){onlinePanel.style.display='block';onlineSetStatus('Ingres? el Worker y busc? rival.');document.exitPointerLock()}
+function onlineClose(){onlinePanel.style.display='none'}
+function onlineFail(msg){onlineSetStatus(msg);if(onlineSocket){onlineSocket.close();onlineSocket=null}}
+function onlineHandle(msg){if(msg.type==='waiting'){onlineSetStatus('Buscando rival; manten esta ventana abierta.');return}if(msg.type==='start'){onlineMode=true;onlineSeenShots.clear();onlineShotId=0;P.name=msg.you||'Jugador';onlinePeer=bots[0];onlinePeer.name=msg.opponent||'Rival';onlinePeer.team=msg.slot===0?'T':'CT';P.team=msg.slot===0?'CT':'T';bots.forEach(b=>{b.alive=0;b.m.g.visible=false});onlinePeer.alive=1;onlinePeer.hp=100;onlinePeer.aa={...BAA[0]};score.CT=score.T=0;S.rn=0;S.reset=0;onlineClose();mainOpen=0;mainEl.style.display='none';newRound();log('Partida online 1v1 contra '+onlinePeer.name,1);return}if(msg.type==='state'&&onlinePeer&&msg.p){const q=msg.p;if(Number.isFinite(q.x)&&Number.isFinite(q.z)){onlinePeer.x=Math.max(1,Math.min(107,q.x));onlinePeer.z=Math.max(1,Math.min(107,q.z));onlinePeer.y=Math.max(0,Math.min(8,+q.y||0));onlinePeer.vx=+q.vx||0;onlinePeer.vy=+q.vy||0;onlinePeer.vz=+q.vz||0;onlinePeer.yaw=+q.yaw||0;onlinePeer.vis=+q.vis||0;onlinePeer.pit=+q.pit||0;onlinePeer.crT=+q.cr||0;if(WP[q.w]){onlinePeer.w=q.w;onlinePeer.mag=Math.max(0,+q.mag||0)}if(typeof q.alive==='boolean'){onlinePeer.alive=q.alive?1:0;onlinePeer.m.g.visible=!!q.alive}if(q.name)onlinePeer.name=String(q.name).slice(0,20)}return}if(msg.type==='damage'){if(!P.alive||!onlinePeer)return;if(Number.isInteger(msg.id)){if(onlineSeenShots.has(msg.id))return;onlineSeenShots.add(msg.id);if(onlineSeenShots.size>300)onlineSeenShots.delete(onlineSeenShots.values().next().value)}const d=Math.max(0,Math.min(200,+msg.d||0));P.hp=Math.max(0,P.hp-d);fts.push({x:P.x,y:P.y+1.9,z:P.z,txt:'-'+d,col:msg.hb===0?'#ffe14a':'#fff',life:1});if(P.hp<=0)kill(onlinePeer,P,msg.hb||0,msg.wt||0);else hitSound(msg.hb===0);return}if(msg.type==='peer-left'){onlineMode=false;if(onlinePeer){onlinePeer.alive=0;onlinePeer.m.g.visible=false}onlineFail('El rival se desconecto. Volve al menu para buscar otra partida.');openMain();return}if(msg.type==='error')onlineSetStatus(msg.message||'No se pudo emparejar.')}
+document.getElementById('mOnline').onclick=onlineOpen;document.getElementById('onlineCancel').onclick=()=>{if(onlineSocket){onlineSocket.close();onlineSocket=null}onlineClose()};document.getElementById('onlineSearch').onclick=()=>{let endpoint=onlineUrlInput.value.trim(),name=onlineNameInput.value.trim().slice(0,20)||'Jugador';if(!/^wss?:\/\//i.test(endpoint)){onlineSetStatus('Ingresa una direccion ws:// o wss:// valida.');return}try{localStorage.setItem('hvhOnlineUrl',endpoint);localStorage.setItem('hvhOnlineName',name)}catch(e){}if(onlineSocket)onlineSocket.close();onlineSetStatus('Conectando?');try{onlineSocket=new WebSocket(endpoint)}catch(e){onlineSetStatus('No se pudo abrir la conexi?n WebSocket.');return}onlineSocket.onopen=()=>{onlineSend({type:'join',name});onlineSetStatus('Conectado. Buscando rival?')};onlineSocket.onmessage=e=>{try{onlineHandle(JSON.parse(e.data))}catch(err){}};onlineSocket.onerror=()=>onlineSetStatus('Error de conexi?n. Revisa la URL y el despliegue del Worker.');onlineSocket.onclose=()=>{if(onlineMode)onlineSetStatus('Conexi?n cerrada.')}};
+
 newRound();log('HvH Arena Mirage listo. T = menú. Clic para capturar el ratón (o arrastra para girar).');
 requestAnimationFrame(frame);
 })();
