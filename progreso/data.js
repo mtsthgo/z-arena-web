@@ -5,14 +5,14 @@
  */
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-10",
-  overall: 30,
-  currentStage: "Grupos DCT mapeados",
-  currentSummary: "Codex identificó los ocho arrays del DCT y validó sus tipos, tamaños y punteros en 2.920 recursos. Mimo continúa con VBR y la resolución de ChannelToDofAsset para enlazar los canales con el esqueleto.",
-  nextStep: "Decodificar los valores del bitstream Data y cruzar los índices de canal con los 552 joints jerarquizados del SKEL.",
+  overall: 35,
+  currentStage: "Bitstream DCT decodificado",
+  currentSummary: "Codex reconstruyó vectores del bitstream Data en dos recursos: 34×98 en el clip corto y 504×99 en el piloto. Mimo continúa con VBR y el enlace de canales DOF con el esqueleto.",
+  nextStep: "Asignar nombres y tipos a los 99 vectores con ChannelToDofAsset/DofSetList; después aplicar las curvas al árbol de 552 joints y reproducir el piloto en Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
-    { value: "2.920", label: "DCT inventariados", detail: "8 arrays mapeados" },
-    { value: "552", label: "Joints mapeados", detail: "parentales verificados" }
+    { value: "2", label: "DCT decodificados", detail: "piloto + clip corto" },
+    { value: "552", label: "Joints en SKEL", detail: "jerarquía confirmada" }
   ],
   route: [
     { at: 15, short: "BIG4", label: "Extracción", state: "done" },
@@ -31,8 +31,8 @@ window.UFC_PROGRESS = {
       detail: "Estructura GD.REF2/DAT2, enlace ClipController → DCT y ocho arrays tipados ya confirmados."
     },
     {
-      number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 25, status: "En curso",
-      detail: "Orden y tipo de los ocho arrays validados en 2.920 DCT; falta decodificar el bitstream Data y asignar nombres a los canales."
+      number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 55, status: "En curso",
+      detail: "Los ocho arrays están mapeados en 2.920 DCT y Data ya produce vectores en dos clips; falta asignar nombre y tipo a cada canal."
     },
     {
       number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 45, status: "En curso",
@@ -50,9 +50,11 @@ window.UFC_PROGRESS = {
   evidence: [
     { tag: "CBA", title: "La secuencia y el subclip están enlazados", text: "ClipControllerAsset.Anim coincide con la clave __key del DctAnimationAsset analizado." },
     { tag: "DCT", title: "Ocho arrays DCT mapeados", text: "Tipos, orden, tamaños y punteros validados en 2.920/2.920 DCT; KeyTimes coincide con NumKeys y DofTableDescBytes con NumFloatVec." },
+    { tag: "DCT", title: "Data DCT reconstruido a vectores", text: "El clip corto produce 34×98 vectores y el piloto 504×99. El piloto consume 309.567/309.760 bits; falta confirmar tipos y significado de cada canal." },
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "10 DIC 2026", tone: "codex", title: "Bitstream DCT reconstruido en dos clips", text: "Codex decodificó Data a vectores en una muestra corta y en el piloto; el mapeo a nombres y tipos de canal sigue pendiente." },
     { date: "10 DIC 2026", tone: "codex", title: "Ocho arrays DCT verificados en 2.920 recursos", text: "Codex mapeó tipos y punteros por campo; NumKeys, NumFloatVec y las cuatro bases Delta concuerdan en todo el corpus." },
     { date: "10 DIC 2026", tone: "active", title: "Mimo toma VBR y referencias DOF", text: "Quedó solicitado el mapeo de ChannelToDofAsset.IndexData para cruzar los 99 descriptores con nombres de canal y joints." },
     { date: "10 DIC 2026", tone: "codex", title: "Jerarquía de skeleton_male.skel reconstruida", text: "Parseo recursivo de 618 nodos. Los world matrices de los 552 joints coinciden con local × parentWorld; error máximo 9,51e-7." },
