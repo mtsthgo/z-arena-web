@@ -11,6 +11,7 @@
   byId("current-stage").textContent = data.currentStage;
   byId("current-summary").textContent = data.currentSummary;
   byId("next-step").textContent = data.nextStep;
+  byId("evidence-count").textContent = String(data.evidence.length).padStart(2, "0");
 
   const date = new Date(`${data.updatedAt}T12:00:00-03:00`);
   byId("updated-label").textContent = `Actualizado el ${new Intl.DateTimeFormat("es-AR", {
