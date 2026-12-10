@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0b12">
+    <meta name="description" content="Seguimiento verificable del proyecto de recuperación de animaciones de UFC 4.">
+    <title>UFC 4 Motion Lab — Progreso</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./data.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="UFC 4 Motion Lab, inicio">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>UFC 4 <b>MOTION LAB</b></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a class="active" href="#inicio">Resumen</a>
+        <a href="#hitos">Hitos</a>
+        <a href="#bitacora">Bitácora</a>
+      </nav>
+      <div class="top-actions">
+        <span class="updated"><i aria-hidden="true"></i><span id="updated-label">Actualizando…</span></span>
+        <span class="language">◎ <span>ES</span></span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">☾</button>
+      </div>
+    </header>
+
+    <main id="inicio" class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> PROYECTO DE INVESTIGACIÓN · UFC 4</div>
+          <h1 id="page-title">Del archivo al octágono.</h1>
+          <p class="lede">Seguimiento de la recuperación de una animación original y su reproducción en Blender.</p>
+        </div>
+        <div class="scope-chip"><span class="scope-pulse"></span> Objetivo actual: primer clip jugable</div>
+      </section>
+
+      <section class="progress-card panel" aria-labelledby="progress-heading">
+        <div class="progress-topline">
+          <div>
+            <p class="section-kicker">PROGRESO GENERAL <span class="kicker-divider">|</span> PRIMERA ANIMACIÓN REPRODUCIBLE</p>
+            <h2 class="sr-only" id="progress-heading">Progreso de la primera animación reproducible</h2>
+            <div class="percent-wrap"><span id="overall-percent" class="overall-percent">25</span><span class="percent-sign">%</span></div>
+            <div class="status-row">
+              <span class="status-pill status-research"><span class="mini-icon">⌕</span> Investigación activa</span>
+              <span class="status-pill status-stage"><span class="status-dot"></span><span id="current-stage">Analizando REF2</span></span>
+              <span class="status-pill status-scope">Clip piloto</span>
+            </div>
+          </div>
+
+          <div class="quick-stats" id="quick-stats" aria-label="Indicadores del proyecto"></div>
+        </div>
+
+        <div class="route-wrap" id="hitos">
+          <div class="route-label-row">
+            <span>Ruta hacia la primera animación</span>
+            <span class="route-target">META <b>100%</b></span>
+          </div>
+          <div class="route-track" role="progressbar" id="route-progress" aria-label="Avance general" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+            <div class="route-fill" id="route-fill"></div>
+            <div class="route-markers" id="route-markers"></div>
+          </div>
+          <div class="route-legend" id="route-legend"></div>
+        </div>
+
+        <div class="card-footer">
+          <p class="estimate-note"><span aria-hidden="true">ⓘ</span> Estimación manual por hitos; se actualiza cuando hay evidencia nueva.</p>
+          <a class="primary-link" href="#hitos">Ver hitos <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="work-grid" aria-label="Estado actual del trabajo">
+        <article class="panel current-panel">
+          <div class="section-heading">
+            <div><p class="section-kicker">EN QUÉ ESTAMOS</p><h2>El punto actual</h2></div>
+            <span class="live-tag"><span></span> En curso</span>
+          </div>
+          <p class="current-summary" id="current-summary"></p>
+          <div class="next-step">
+            <span class="next-icon" aria-hidden="true">↳</span>
+            <div><span class="next-label">SIGUIENTE PASO</span><p id="next-step"></p></div>
+          </div>
+        </article>
+
+        <article class="panel evidence-panel">
+          <div class="section-heading">
+            <div><p class="section-kicker">EVIDENCIA CONFIRMADA</p><h2>Lo que ya sabemos</h2></div>
+            <span class="evidence-count">01</span>
+          </div>
+          <div class="evidence-list" id="evidence-list"></div>
+        </article>
+      </section>
+
+      <section class="panel milestones-panel" aria-labelledby="milestones-title">
+        <div class="section-heading section-heading-wide">
+          <div><p class="section-kicker">MAPA DE TRABAJO</p><h2 id="milestones-title">Hitos del proyecto</h2></div>
+          <span class="muted-caption">Cada etapa muestra su propio avance</span>
+        </div>
+        <div class="milestone-list" id="milestone-list"></div>
+      </section>
+
+      <section class="panel log-panel" id="bitacora" aria-labelledby="log-title">
+        <div class="section-heading section-heading-wide">
+          <div><p class="section-kicker">CAMBIOS CON EVIDENCIA</p><h2 id="log-title">Bitácora reciente</h2></div>
+          <span class="muted-caption">Hallazgos, no estimaciones</span>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <footer class="page-footer">
+        <div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><span></span></span><span>UFC 4 <b>MOTION LAB</b></span></div>
+        <p>Panel de seguimiento del trabajo de ingeniería inversa.</p>
+        <a href="#inicio">Volver arriba ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>
