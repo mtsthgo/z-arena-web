@@ -6,8 +6,8 @@
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
-  currentStage: "Seis grupos TIEW con peso directo verificados; pose VBR pendiente",
-  currentSummary: "La malla MCD abre en Blender con 15.260 vértices y 238 grupos TIEW. Además de cinco cadenas de control, se probaron seis huesos con pesos directos: antebrazos, muslos y pies deforman las zonas esperadas, sin movimiento fuera de sus cadenas. Esto respalda IDs ordinales puntuales; el playback VBR aún no es plausible.",
+  currentStage: "GLTF de control verificado; pose VBR original pendiente",
+  currentSummary: "El cuerpo MCD con 15.260 vértices y 586 huesos completa una exportación GLB y reimportación en Blender. La jerarquía y seis influencias se conservan; una acción manual de LeftFoot mueve la malla con error máximo de vértices 8,21e-6. El playback VBR original sigue sin ser plausible.",
   nextStep: "Resolver la asignación DOF/ConstChanMap y la composición de las rotaciones VBR con LocalTransforms antes de validar playback.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
@@ -43,11 +43,12 @@ window.UFC_PROGRESS = {
       detail: "Blender reabre el cuerpo MCD: 15.260 vértices y 238 grupos. Cinco cadenas de control deforman las zonas esperadas; seis huesos con pesos directos mueven 396–792 vértices de su grupo, sin salir de la cadena. Falta validar la paleta completa y el playback VBR."
     },
     {
-      number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
-      detail: "Preparar una exportación FBX o GLTF cuando la reproducción esté validada."
+      number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 20, status: "Pipeline GLTF de control verificado",
+      detail: "Una GLB de control conserva 15.260 vértices, 586 huesos y su jerarquía, hasta seis influencias y keyframes de LeftFoot. Error mundial máximo de malla 8,21e-6 y de peso 2,15e-4. Falta conectar y exportar el VBR original."
     }
   ],
   evidence: [
+    { tag: "GLTF", title: "GLB conserva skinning, jerarquía y una acción manual", text: "Round-trip Blender 5.3.1: 15.260 vértices, 27.320 caras y 586 huesos sin diferencias parentales. Se mantienen hasta seis influencias; error máximo de peso 2,15e-4. La pose LeftFoot de frames 1/7/13 mueve 1.035 vértices con error mundial máximo de 8,21e-6. Acción sintética, no VBR UFC." },
     { tag: "BLENDER", title: "Seis grupos TIEW con peso directo deforman su región", text: "RM_Left/RightForeArmTwist3_Root, RM_Left/RightUpLegTwist1_Root y Left/RightFoot mueven 396–792 vértices de su grupo directo. Los seis conjuntos movidos quedan dentro de sus cadenas; centroides simétricos caen en antebrazos, muslos y pies. Respalda esos seis IDs ordinales, no toda la paleta." },
     { tag: "BLENDER", title: "Cinco cadenas manuales deforman las regiones esperadas", text: "Poses aisladas de LeftArm, RightArm, LeftUpLeg, RightUpLeg y Spine1 mueven vértices ponderados dentro de sus cadenas descendientes: ~3,9k por brazo, ~2,8k por pierna y ~9,5k por Spine1. Apoya el orden candidato en esas zonas; no prueba toda la paleta ni el VBR." },
     { tag: "VBR", title: "Prueba directa de pose neutral queda invalidada", text: "La Action con 27 quaternion y otra con los 85 quaternion disponibles tienen 134 claves, pero sus renders quedan distorsionados; al añadir vector3 la desviación aumenta. Se desconoce si el origen es la asignación de canales o el espacio relativo a LocalTransforms, así que no se afirma playback correcto." },
@@ -80,6 +81,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "GLTF round-trip conserva cuerpo, seis pesos y acción", text: "La GLB de control reimportada tiene 15.260 vértices, 586 huesos con jerarquía exacta y hasta seis influencias. LeftFoot sobrevive en frames 1/7/13; error de malla máximo 8,21e-6. Hito de salida sube a 20%; falta la acción VBR original." },
     { date: "11 DIC 2026", tone: "codex", title: "Seis pesos TIEW directos deforman antebrazos, muslos y pies", text: "Poses aisladas de seis huesos con peso propio mueven 396–792 vértices ponderados; todos los desplazados quedan dentro de la cadena. El hito Blender sube a 57%; la animación VBR aún no reproduce una pose plausible." },
     { date: "11 DIC 2026", tone: "codex", title: "Cinco cadenas manuales validan zonas del skinning", text: "Poses controladas de ambos brazos, ambas piernas y Spine1 mueven vértices ponderados en sus regiones anatómicas esperadas; cinco renders independientes. El hito Blender sube a 53%; el playback VBR permanece pendiente." },
     { date: "11 DIC 2026", tone: "active", title: "Pose VBR directa no coincide con la postura neutral", text: "Se probaron 27 quaternion dinámicos y los 85 canales quaternion disponibles (134 cuadros); ambos se deforman. El orden DOF y la composición con LocalTransforms siguen sin resolver; el 67% no cambia." },
