@@ -8,7 +8,7 @@ window.UFC_PROGRESS = {
   overall: 57,
   currentStage: "Primer VBR corporal decodificado",
   currentSummary: "El clip neutral ya se decodifica en 134 frames: 41 canales variables y 75 constantes. Los 17 FrameBlockSizes son bytes por bloque de hasta 8 frames y ConstantPalette reconstruye los valores constantes. Un barrido encontró VectorOffset en 5.287 de 8.321 VBR; su codec y aplicación a trayectoria siguen pendientes.",
-  nextStep: "Descifrar VectorOffset y contrastarlo con AITrajectory.t, resolver el orden de IDs float y comprobar cómo aplicar las curvas al SKEL antes de exportar a Blender.",
+  nextStep: "Descifrar ConstChanMap para asignar IDs float, continuar con VectorOffset y comprobar cómo aplicar las curvas al SKEL antes de exportar a Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -62,6 +62,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "Bloques y paleta VBR interpretados", text: "FrameBlockSizes son longitudes en bytes que incluyen 3 bytes de cabecera; los 17 bloques cubren Data[908:5698] sin salir de sus límites. Los 279 índices constantes apuntan a 178 floats de paleta." },
     { tag: "VBR", title: "VectorOffset queda aislado como flujo propio", text: "5.287/8.321 VBR tienen esta región. Su tamaño no sigue una regla simple por bloque ni por cantidad de componentes; falta decodificar su relación con trayectoria." },
     { tag: "VBR", title: "Tipos VBR totales concuerdan con los slots", text: "Los nombres/tipos suman 93 quaternion (.q), 15 vector3 (.t/.s) y 8 float (.vel/.height), igual a los conteos dinámicos+constantes. Se sigue comprobando el orden de IDs para los canales float." },
+    { tag: "VBR", title: "Sufijos vectoriales distinguen traslación y escala", text: "La asignación candidata de los nueve vector3 variables incluye 8 slots .t y 1 .s; entre los seis constantes hay 3 .t y 3 .s. El orden de los ocho .vel/.height queda pendiente de ConstChanMap." },
     { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
     { tag: "VBR", title: "Conteos del codec VBR validados", text: "En 8.321/8.321 VBR, los conteos dinámicos y constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette coinciden con sus metadatos." },
@@ -71,6 +72,7 @@ window.UFC_PROGRESS = {
   ],
   timeline: [
     { date: "11 DIC 2026", tone: "codex", title: "Tipo Float verificado para el DCT piloto", text: "El schema define LayoutEntry.Type en +0x10; los 401 slots Faceposer son tipo 10 y los 393 IDs del CTD coinciden en orden tras saltar ocho entradas." },
+    { date: "11 DIC 2026", tone: "codex", title: "DCT facial aún no coincide con la pose local base", text: "Additive=0, pero frame 0 no correlaciona con las traslaciones locales del SKEL. No aplicamos las curvas como transforms absolutos hasta resolver espacio y base." },
     { date: "11 DIC 2026", tone: "codex", title: "VectorOffset auditado en 8.321 VBR", text: "5.287 assets tienen bytes de VectorOffset; solo 362 coinciden con el número de bloques o con bloques menos uno. El formato y su uso en trayectoria quedan como siguiente investigación." },
     { date: "11 DIC 2026", tone: "codex", title: "116 IDs VBR cruzados con nombres de rig", text: "Los IDs aparecen una vez en DofIds y se asignan a segmentos con igual cantidad de Slots; ambas variantes de rig coinciden en nombres y tipos." },
     { date: "11 DIC 2026", tone: "codex", title: "Decoder VBR del clip neutral", text: "Se reconstruyeron 134 frames, 41 canales variables y 75 constantes. Los 17 bloques son rangos en bytes, incluyen cabeceras de 3 bytes y terminan justo al final de Data." },
