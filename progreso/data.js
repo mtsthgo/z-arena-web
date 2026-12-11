@@ -7,8 +7,8 @@ window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
   currentStage: "GLTF de control verificado; pose VBR original pendiente",
-  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. Los 116 IDs VBR tienen un slot candidato único e idéntico en ufc_rig y octagongirl_rig; 95 nombres cruzan 84 joints y 21 son controles/trajectory. La segmentación por DofSetIdIndices sigue siendo candidata, y Blender aún no reproduce el clip original.",
-  nextStep: "Validar semántica/orden de los slots candidatos y el espacio de quaternion; mantener TrajectoryRig aparte y probar el clip completo.",
+  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. Los 116 IDs VBR tienen un slot candidato único e idéntico en ufc_rig y octagongirl_rig; 95 nombres cruzan 84 joints y 21 son controles/trajectory. El barrido de quaternion en los 84 joints directos aún deja la pose deformada; el orden ID→slot sigue como candidato.",
+  nextStep: "Resolver el orden ID→slot y la base local por joint para quaternion; mantener TrajectoryRig aparte y validar el clip completo en Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "VBR", title: "El filtro de 84 joints SKEL no recupera la pose", text: "Se repitieron las 24 permutaciones quaternion aplicando solo 84 joints candidatos directos y excluyendo 9 canales de control/trajectory. La mejor permutación deja 31,24° de error angular mediano frente al rest local (13/84 ≤10°); los renders aún muestran la figura deformada. El orden ID→slot y la base local siguen abiertos." },
     { tag: "GLTF", title: "GLB conserva skinning, jerarquía y una acción manual", text: "Round-trip Blender 5.3.1: 15.260 vértices, 27.320 caras y 586 huesos sin diferencias parentales. Se mantienen hasta seis influencias; error máximo de peso 2,15e-4. La pose LeftFoot de frames 1/7/13 mueve 1.035 vértices con error mundial máximo de 8,21e-6. Acción sintética, no VBR UFC." },
     { tag: "BLENDER", title: "Seis grupos TIEW con peso directo deforman su región", text: "RM_Left/RightForeArmTwist3_Root, RM_Left/RightUpLegTwist1_Root y Left/RightFoot mueven 396–792 vértices de su grupo directo. Los seis conjuntos movidos quedan dentro de sus cadenas; centroides simétricos caen en antebrazos, muslos y pies. Respalda esos seis IDs ordinales, no toda la paleta." },
     { tag: "BLENDER", title: "Cinco cadenas manuales deforman las regiones esperadas", text: "Poses aisladas de LeftArm, RightArm, LeftUpLeg, RightUpLeg y Spine1 mueven vértices ponderados dentro de sus cadenas descendientes: ~3,9k por brazo, ~2,8k por pierna y ~9,5k por Spine1. Apoya el orden candidato en esas zonas; no prueba toda la paleta ni el VBR." },
@@ -92,6 +93,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "El barrido quaternion solo de joints SKEL sigue deformado", text: "Con 84 joints candidatos y sin 9 canales control/trajectory, la mejor de 24 permutaciones conserva 31,24° de error mediano contra el rest local; los renders no son una pose válida. El filtrado no resuelve el orden ID→slot ni la base por joint. Global 67%; playback original pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "Mapeo candidato VBR→Rig corroborado entre dos rigs", text: "Los 116 IDs coinciden 116/116 entre ufc_rig y octagongirl_rig y en conteos de slots. 95 nombres cruzan 84 joints y 21 son controles/trajectory. Hito de esqueleto 90%; global 67% mientras el playback original sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "TrajectoryRig separado de los candidatos a joint SKEL", text: "En Blender, mapear AITrajectory.t por nombre desplazó la figura; el crosswalk no lo asocia a un joint SKEL. El filtro deja tres `.t` candidatos con movimiento de malla 0,011252, pero ID→slot sigue sin validar. Global: 67%." },
     { date: "11 DIC 2026", tone: "codex", title: "Barrido completo confirma que FMT.Core no consume VectorOffsetScale", text: "El IL de toda la DLL contiene solo las declaraciones y la copia del campo, sin lectura durante el decode. La fórmula ensayada en v40 queda descartada; esto no determina qué hace el runtime del juego. Global: 67%." },
