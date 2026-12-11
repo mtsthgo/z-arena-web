@@ -5,14 +5,14 @@
  */
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
-  overall: 62,
-  currentStage: "Action VBR integrada en Blender 5.3.1",
-  currentSummary: "Blender conserva los 586 huesos y sus matrices RSF de reposo (error de posición 4,77e-7, angular 0,213°); la Action VBR también coincide con sus 3.618 muestras JSON. Falta validar la pose animada y la malla.",
-  nextStep: "Conectar una malla MCD. FMT.Core carga TimeScale/FPSScale pero no muestra su aplicación; falta encontrar el helper/consumidor y validar pose y tiempo.",
+  overall: 64,
+  currentStage: "Pesos de skinning MCD identificados",
+  currentSummary: "TIEW confirma seis pesos e IDs por vértice en los cuerpos base (15.260 masculino y 15.222 femenino); los pesos suman 1. La jerarquía RSF y el round-trip de la Action están verificados; faltan geometría y el cruce definitivo de IDs a huesos.",
+  nextStep: "Decodificar la geometría DCTB/MOEG y verificar si los IDs TIEW son directos o usan paleta antes de conectar la malla con la Action.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
-    { value: "17", label: "Bloques de 8 frames", detail: "límites en bytes comprobados" }
+    { value: "6", label: "Influencias por vértice", detail: "pesos e IDs TIEW confirmados" }
   ],
   route: [
     { at: 15, short: "BIG4", label: "Extracción", state: "done" },
@@ -35,12 +35,12 @@ window.UFC_PROGRESS = {
       detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta resolver VectorOffset, la asignación de IDs float, unidades y semántica de reproducción."
     },
     {
-      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 85, status: "En curso",
-      detail: "Los 116 IDs se validaron contra RigAsset y 95 slots coinciden con 84 joints. El Armature tiene 586 padres correctos y sus matrices de reposo coinciden con RSF; falta cerrar el binding de canales."
+      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 88, status: "Cruce candidato",
+      detail: "Los 116 IDs VBR se validaron contra RigAsset y TIEW aporta IDs de skinning hasta 549, dentro del rango de 552 joints masculinos. El mapeo directo frente a paleta sigue pendiente."
     },
     {
-      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 34, status: "Validación técnica",
-      detail: "El Armature conserva 586 matrices RSF (posición máx. 4,77e-7; ángulo máx. 0,213°) y los 27 quaternion coinciden en 134 cuadros. Falta validar pose animada, aplicación, ejes, unidades, tiempo y malla."
+      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 38, status: "Validación técnica",
+      detail: "El Armature conserva 586 matrices RSF y 27 quaternion coinciden en 134 cuadros. TIEW ya aporta seis pesos e IDs por vértice, pero aún faltan geometría importada, binding probado, pose visible, ejes y tiempo."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "MCD", title: "Pesos e IDs de skinning aislados en TIEW", text: "Los cuerpos base declaran seis influencias por vértice: 15.260 masculino y 15.222 femenino. Los pesos float32 suman 1; siguen pendientes la geometría y el remapeo de IDs a joints." },
     { tag: "CBA", title: "La secuencia y el subclip están enlazados", text: "ClipControllerAsset.Anim coincide con la clave __key del DctAnimationAsset analizado." },
     { tag: "DCT", title: "Ocho arrays DCT mapeados", text: "Tipos, orden, tamaños y punteros validados en 2.920/2.920 DCT; KeyTimes coincide con NumKeys y DofTableDescBytes con NumFloatVec." },
     { tag: "DCT", title: "Data DCT reconstruido a vectores", text: "El clip corto produce 34×98 vectores y el piloto 504×99. El piloto consume 309.567/309.760 bits; falta confirmar tipos y significado de cada canal." },
@@ -75,6 +76,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "TIEW confirma pesos e IDs de skinning", text: "El cuerpo masculino y el femenino contienen seis pesos float32 más seis IDs uint16 por vértice; las sumas son 1. Los IDs caben en el SKEL masculino, pero la tabla de paleta y la geometría siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "Matrices del Armature cotejadas contra RSF", text: "En Blender, los 586 huesos conservan la jerarquía (0 padres discrepantes); error máximo de posición 4,77e-7 y angular 0,213°. La pose de la Action sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "FMT Core no revela aplicación de TimeScale", text: "En la única DLL del paquete local, TimeScale y FPSScale se cargan en SetData, pero no se encontraron llamadas a sus getters. AnimationExporterFBX fija fps=30 y delega en un helper externo; no se infiere el playback del juego." },
     { date: "11 DIC 2026", tone: "codex", title: "Action VBR cotejada en sus 134 cuadros", text: "27 canales dinámicos y 3.618 muestras coinciden con el JSON decodificado tras reabrir el archivo Blender; error máximo 2,98e-8. La pose y el movimiento visible siguen pendientes." },
