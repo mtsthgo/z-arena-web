@@ -6,8 +6,8 @@
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
-  currentStage: "Deformación manual de brazo validada; pose VBR pendiente",
-  currentSummary: "La malla MCD abre en Blender con 15.260 vértices y 238 grupos TIEW. Una flexión manual de LeftArm mueve el lado esperado sin separar el brazo, evidencia positiva limitada para esa cadena. Las pruebas de VBR neutral y C7FD siguen deformándose de forma no plausible; falta resolver el mapeo de canales y la composición con la pose base.",
+  currentStage: "Skinning de cinco cadenas validado; pose VBR pendiente",
+  currentSummary: "La malla MCD abre en Blender con 15.260 vértices y 238 grupos TIEW. Poses manuales aisladas de ambos brazos, ambas piernas y Spine1 deforman las regiones esperadas mediante sus cadenas descendientes. Esto respalda el candidato ordinal en esas zonas; las pruebas VBR neutral y C7FD aún no producen poses plausibles.",
   nextStep: "Resolver la asignación DOF/ConstChanMap y la composición de las rotaciones VBR con LocalTransforms antes de validar playback.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
@@ -39,8 +39,8 @@ window.UFC_PROGRESS = {
       detail: "Los 116 IDs VBR se validaron contra RigAsset y TIEW aporta IDs de skinning hasta 549, dentro del rango de 552 joints masculinos. El mapeo directo frente a paleta sigue pendiente."
     },
     {
-      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 49, status: "Skinning manual acotado",
-      detail: "Blender reabre el cuerpo MCD: 15.260 vértices, 27.320 triángulos, 238 grupos y Armature modifier. Una rotación manual de LeftArm mueve 3.929 vértices del lado esperado; respalda esa cadena, no todos los IDs. El playback VBR original sigue pendiente."
+      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 53, status: "Cinco cadenas verificadas",
+      detail: "Blender reabre el cuerpo MCD: 15.260 vértices, 27.320 triángulos, 238 grupos y Armature modifier. Poses manuales aisladas verifican ambos brazos, ambas piernas y Spine1 por sus cadenas descendientes. La paleta completa y el playback VBR siguen pendientes."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -48,7 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
-    { tag: "BLENDER", title: "Flexión manual de LeftArm deforma el lado esperado", text: "En la malla MCD, rotar LeftArm 45° mueve 3.929/15.260 vértices; 3.924 están en x>0,25 y ninguno en x<−0,25. La unión del brazo se ve continua. Es evidencia para esa cadena ordinal, no para toda la paleta ni para el VBR." },
+    { tag: "BLENDER", title: "Cinco cadenas manuales deforman las regiones esperadas", text: "Poses aisladas de LeftArm, RightArm, LeftUpLeg, RightUpLeg y Spine1 mueven vértices ponderados dentro de sus cadenas descendientes: ~3,9k por brazo, ~2,8k por pierna y ~9,5k por Spine1. Apoya el orden candidato en esas zonas; no prueba toda la paleta ni el VBR." },
     { tag: "VBR", title: "Prueba directa de pose neutral queda invalidada", text: "La Action con 27 quaternion y otra con los 85 quaternion disponibles tienen 134 claves, pero sus renders quedan distorsionados; al añadir vector3 la desviación aumenta. Se desconoce si el origen es la asignación de canales o el espacio relativo a LocalTransforms, así que no se afirma playback correcto." },
     { tag: "BLENDER", title: "Malla corporal MCD visible y enlazada en bind pose", text: "El cuerpo masculino se reabrió en Blender con 15.260 vértices, 27.320 triángulos, 238 grupos TIEW y Armature modifier sobre 552 joints/586 nodos. Delta de reposo 5,4e-7. El índice directo sigue siendo candidato y todavía no se aplicó el clip." },
     { tag: "MCD", title: "Pesos e IDs de skinning aislados en TIEW", text: "Los cuerpos base declaran seis influencias por vértice: 15.260 masculino y 15.222 femenino. El cuerpo masculino ya se muestra estático en Blender; el remapeo definitivo de IDs a joints sigue pendiente." },
@@ -79,7 +79,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
-    { date: "11 DIC 2026", tone: "codex", title: "Flexión manual de brazo valida una cadena de skinning", text: "La rotación controlada de LeftArm 45° mueve 3.929 vértices, 3.924 del lado esperado y ninguno del lado opuesto; el render conserva una unión limpia. Sube el hito Blender a 49%; el playback VBR permanece bloqueado." },
+    { date: "11 DIC 2026", tone: "codex", title: "Cinco cadenas manuales validan zonas del skinning", text: "Poses controladas de ambos brazos, ambas piernas y Spine1 mueven vértices ponderados en sus regiones anatómicas esperadas; cinco renders independientes. El hito Blender sube a 53%; el playback VBR permanece pendiente." },
     { date: "11 DIC 2026", tone: "active", title: "Pose VBR directa no coincide con la postura neutral", text: "Se probaron 27 quaternion dinámicos y los 85 canales quaternion disponibles (134 cuadros); ambos se deforman. El orden DOF y la composición con LocalTransforms siguen sin resolver; el 67% no cambia." },
     { date: "11 DIC 2026", tone: "codex", title: "Malla corporal estática abierta en Blender", text: "MOEG/TIEW reconstruyen un cuerpo con 15.260 vértices, 27.320 triángulos y seis influencias. Al reabrir el .blend, 238 grupos y el armature de 586 nodos conservan bind pose con delta máximo 5,4e-7; el clip y el mapeo definitivo de IDs siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "TIEW confirma pesos e IDs de skinning", text: "El cuerpo masculino y el femenino contienen seis pesos float32 más seis IDs uint16 por vértice; las sumas son 1. Los IDs caben en el SKEL masculino, pero la tabla de paleta y la geometría siguen pendientes." },
