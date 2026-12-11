@@ -6,9 +6,9 @@
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
-  currentStage: "GLTF de control verificado; pose VBR original pendiente",
-  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. Los 116 IDs coinciden por índice, nombre y tipo entre ufc_rig y octagongirl_rig; 113 segmentos disponibles igualan Slots. Los hashes comunes no validan los IDs y cuatro conjugaciones por joint en orden FMT tampoco corrigen la pose; el mapeo sigue candidato.",
-  nextStep: "Verificar el orden ID→slot y derivar la base quaternion por joint desde LocalTransforms; mantener TrajectoryRig aparte y validar el clip completo.",
+  currentStage: "ConstChanMap auditado; semántica runtime y pose VBR pendientes",
+  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. Los 116 IDs coinciden por índice, nombre y tipo entre ufc_rig y octagongirl_rig; 113 segmentos disponibles igualan Slots. En 846 VBR, 825 mapas CCM no vacíos usan bytes <116; los dos clips aislados caben también en el rango de sus paletas. Eso no confirma si son índices de slot o códigos distintos, y FMT omite el prefijo. Cuatro conjugaciones quaternion con orden FMT tampoco corrigen la pose.",
+  nextStep: "Resolver qué consume ConstChanMap en el runtime y validar el orden ID→slot y la base quaternion por joint desde LocalTransforms; mantener TrajectoryRig aparte y probar el clip completo.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "VBR", title: "ConstChanMap acotado en 846 clips, semántica abierta", text: "En 846 VBR de una misma clave CTD, 825 mapas CCM no vacíos solo contienen bytes 0–115 y 21 están vacíos. En los clips neutral y C7FD, las longitudes no siguen una misma cuenta; todos los bytes caben tanto en el rango de la paleta como en el de IDs candidatos. FMT salta el prefijo. No se confirma que los bytes sean índices de canal; global 67%, hito 04 92%." },
     { tag: "VBR", title: "Cuatro conjugaciones por joint no corrigen el orden FMT", text: "Se probaron 24 permutaciones × cuatro conjugaciones de la orientación local en 84 joints. El candidato con mejor bounding box usa orden no confirmado y aún se ve mal. Con el orden x/y/z/w de FMT, los cuatro renders siguen plegados; error de extensión frente a bind 4,336–5,651. Global 67%." },
     { tag: "SKEL", title: "Los IDs no coinciden con hashes comunes de los nombres", text: "Se probaron 10 hashes de 32 bits en 240 variantes de los 116 nombres candidatos: nombre completo/base, mayúsculas/minúsculas, UTF-8/UTF-16LE y NUL opcional. No hubo coincidencias directas ni con bytes invertidos. No descarta semillas o un algoritmo propio; la relación ID→slot sigue candidata." },
     { tag: "SKEL", title: "113 segmentos RigAsset coinciden con Slots disponibles", text: "En ufc_rig coinciden 87/87 sets presentes y en octagongirl_rig 26/26; 15 y 2 assets no estaban en el CBA muestreado. Los 116 IDs VBR tienen el mismo índice, nombre y tipo de slot en ambos rigs. DofSetKey difiere en 78 casos por variante, así que no es una clave comparable. Refuerza el candidato estático; runtime pendiente." },
@@ -97,6 +98,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "ConstChanMap acotado con dos clips y 846 VBR", text: "El barrido halló 825 prefijos no vacíos cuyos bytes caben en IDs candidatos, pero también en la paleta. Neutral: 29 bytes; C7FD: 39. FMT omite la región y no revela el consumidor del juego. Global 67%; hito 04 92%; la animación original aún no se reproduce." },
     { date: "11 DIC 2026", tone: "codex", title: "Conjugaciones por articulación tampoco dan playback", text: "En 84 joints probé 96 combinaciones de orden y conjugación con rest local. El mejor bbox depende de una permutación no confirmada; con el orden FMT las cuatro fórmulas deforman el cuerpo. Global 67%, hito 04 92%; el clip original sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "Hashes comunes no validan ID→nombre de slot", text: "En 27.840 comparaciones para 116 pares, 10 hashes de 32 bits y 240 variantes de nombre dieron cero coincidencias, también tras invertir bytes. El mapping continúa apoyado en RigAsset, sin validación runtime. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "Límites de slots RigAsset cotejados en 113 assets", text: "Los 87 segmentos ufc_rig y 26 octagongirl_rig con DofSetAsset disponible igualan Slots. Los 116 IDs coinciden entre rigs por slot_index, nombre y tipo, aunque 78 usan DofSetKey distintos. Hito 04 sube a 92% como candidato reforzado; global 67%, playback original pendiente." },
