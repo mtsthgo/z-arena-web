@@ -6,9 +6,9 @@
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 57,
-  currentStage: "Primer VBR corporal decodificado",
-  currentSummary: "El clip neutral ya se decodifica en 134 frames: 41 canales variables y 75 constantes. Los 17 FrameBlockSizes son bytes por bloque de hasta 8 frames y ConstantPalette reconstruye los valores constantes. Un barrido encontró VectorOffset en 5.287 de 8.321 VBR; su codec y aplicación a trayectoria siguen pendientes.",
-  nextStep: "Descifrar ConstChanMap para asignar IDs float, continuar con VectorOffset y comprobar cómo aplicar las curvas al SKEL antes de exportar a Blender.",
+  currentStage: "Puente de importación VBR a Blender preparado",
+  currentSummary: "El clip neutral se decodifica en 134 frames y ya hay un importador experimental preparado para crear una Action desde canales quaternion con nombres de hueso coincidentes. La aplicación de .t/.s y constantes es opcional; ejes, espacio de pose, unidades, FPS efectivo y reproducción todavía no están validados en Blender.",
+  nextStep: "Resolver ConstChanMap y la semántica de los canales; después probar el Action en Blender contra el SKEL y ajustar trayectoria, tiempo y unidades con evidencia.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -40,7 +40,7 @@ window.UFC_PROGRESS = {
     },
     {
       number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 15, status: "En preparación",
-      detail: "La serie de curvas nombradas está lista como JSON intermedio; falta confirmar unidades, espacio local/global y valores absolutos o aditivos antes de aplicarla al rig."
+      detail: "Existe un importador experimental que crea una Action con canales quaternion del JSON VBR para huesos coincidentes; los canales .t/.s y constantes son opcionales. Aún falta ejecutarlo en Blender y confirmar ejes, espacio local/global, unidades, tiempo y pose base."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -63,6 +63,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "VectorOffset queda aislado como flujo propio", text: "5.287/8.321 VBR tienen esta región. Su tamaño no sigue una regla simple por bloque ni por cantidad de componentes; falta decodificar su relación con trayectoria." },
     { tag: "VBR", title: "Tipos VBR totales concuerdan con los slots", text: "Los nombres/tipos suman 93 quaternion (.q), 15 vector3 (.t/.s) y 8 float (.vel/.height), igual a los conteos dinámicos+constantes. Se sigue comprobando el orden de IDs para los canales float." },
     { tag: "VBR", title: "Sufijos vectoriales distinguen traslación y escala", text: "La asignación candidata de los nueve vector3 variables incluye 8 slots .t y 1 .s; entre los seis constantes hay 3 .t y 3 .s. El orden de los ocho .vel/.height queda pendiente de ConstChanMap." },
+    { tag: "BLENDER", title: "Puente experimental VBR → Action", text: "Un script nuevo lee el JSON decodificado y prepara curvas quaternion en un armature existente por coincidencia de nombres. No presupone FPS efectivo ni unidades; la ejecución y reproducción en Blender siguen pendientes." },
     { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
     { tag: "VBR", title: "Conteos del codec VBR validados", text: "En 8.321/8.321 VBR, los conteos dinámicos y constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette coinciden con sus metadatos." },
@@ -71,6 +72,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Importador VBR experimental preparado para Blender", text: "El nuevo puente puede crear una Action con curvas quaternion y ofrecer .t/.s o canales constantes como opciones. No se ha verificado aún en Blender; mantiene explícitos los ejes, pose base, unidades y FPS sin resolver." },
     { date: "11 DIC 2026", tone: "codex", title: "Tipo Float verificado para el DCT piloto", text: "El schema define LayoutEntry.Type en +0x10; los 401 slots Faceposer son tipo 10 y los 393 IDs del CTD coinciden en orden tras saltar ocho entradas." },
     { date: "11 DIC 2026", tone: "codex", title: "DCT facial aún no coincide con la pose local base", text: "Additive=0, pero frame 0 no correlaciona con las traslaciones locales del SKEL. No aplicamos las curvas como transforms absolutos hasta resolver espacio y base." },
     { date: "11 DIC 2026", tone: "codex", title: "VectorOffset auditado en 8.321 VBR", text: "5.287 assets tienen bytes de VectorOffset; solo 362 coinciden con el número de bloques o con bloques menos uno. El formato y su uso en trayectoria quedan como siguiente investigación." },
