@@ -7,7 +7,7 @@ window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
   currentStage: "GLTF de control verificado; pose VBR original pendiente",
-  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. Los 116 IDs coinciden por índice de slot, nombre y tipo entre ufc_rig y octagongirl_rig; 113 de 113 segmentos RigAsset con asset disponible concuerdan con Slots. El filtro SKEL y cuatro hipótesis quaternion aún dejan la pose deformada.",
+  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. Los 116 IDs coinciden por índice, nombre y tipo entre ufc_rig y octagongirl_rig; 113 segmentos disponibles igualan Slots. No coinciden con hashes de nombre comunes; el mapeo sigue candidato y la pose quaternion continúa deformada.",
   nextStep: "Verificar el orden ID→slot y derivar la base quaternion por joint desde LocalTransforms; mantener TrajectoryRig aparte y validar el clip completo.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "SKEL", title: "Los IDs no coinciden con hashes comunes de los nombres", text: "Se probaron 10 hashes de 32 bits en 240 variantes de los 116 nombres candidatos: nombre completo/base, mayúsculas/minúsculas, UTF-8/UTF-16LE y NUL opcional. No hubo coincidencias directas ni con bytes invertidos. No descarta semillas o un algoritmo propio; la relación ID→slot sigue candidata." },
     { tag: "SKEL", title: "113 segmentos RigAsset coinciden con Slots disponibles", text: "En ufc_rig coinciden 87/87 sets presentes y en octagongirl_rig 26/26; 15 y 2 assets no estaban en el CBA muestreado. Los 116 IDs VBR tienen el mismo índice, nombre y tipo de slot en ambos rigs. DofSetKey difiere en 78 casos por variante, así que no es una clave comparable. Refuerza el candidato estático; runtime pendiente." },
     { tag: "VBR", title: "Cuatro espacios quaternion no recuperan la pose", text: "Con 84 joints directos y el orden experimental zxwy probé quaternion directo, inverso, rest_local⁻¹ × q y conversión global jerárquica a basis local. Ningún render es plausible; el movimiento medio de vértice frente a bind va de 1,284 a 3,018 unidades. El orden ID→slot y la base por joint siguen abiertos." },
     { tag: "VBR", title: "El filtro de 84 joints SKEL no recupera la pose", text: "Se repitieron las 24 permutaciones quaternion aplicando solo 84 joints candidatos directos y excluyendo 9 canales de control/trajectory. La mejor permutación deja 31,24° de error angular mediano frente al rest local (13/84 ≤10°); los renders aún muestran la figura deformada. El orden ID→slot y la base local siguen abiertos." },
@@ -95,6 +96,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Hashes comunes no validan ID→nombre de slot", text: "En 27.840 comparaciones para 116 pares, 10 hashes de 32 bits y 240 variantes de nombre dieron cero coincidencias, también tras invertir bytes. El mapping continúa apoyado en RigAsset, sin validación runtime. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "Límites de slots RigAsset cotejados en 113 assets", text: "Los 87 segmentos ufc_rig y 26 octagongirl_rig con DofSetAsset disponible igualan Slots. Los 116 IDs coinciden entre rigs por slot_index, nombre y tipo, aunque 78 usan DofSetKey distintos. Hito 04 sube a 92% como candidato reforzado; global 67%, playback original pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "Cuatro espacios de quaternion aún deforman el cuerpo", text: "Con los 84 joints candidatos probé aplicación directa, inversa, local absoluta y global jerárquica a basis local. Ninguna da una pose corporal plausible. La prueba no confirma que el clip sea neutral ni que ID→slot sea definitivo. Global 67%; reproducción original pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "El barrido quaternion solo de joints SKEL sigue deformado", text: "Con 84 joints candidatos y sin 9 canales control/trajectory, la mejor de 24 permutaciones conserva 31,24° de error mediano contra el rest local; los renders no son una pose válida. El filtrado no resuelve el orden ID→slot ni la base por joint. Global 67%; playback original pendiente." },
