@@ -6,9 +6,9 @@
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
-  currentStage: "Malla corporal estática en Blender",
-  currentSummary: "MOEG/TIEW ya producen una vista corporal masculina con 15.260 vértices, 27.320 triángulos, seis influencias y 238 grupos de pesos. El armature RSF conserva 586 nodos; el bind pose coincide con error máximo 5,4e-7 bajo el mapeo ordinal candidato. Falta confirmar la paleta y aplicar el clip.",
-  nextStep: "Confirmar si los IDs TIEW indexan joints directamente o usan una paleta; luego aplicar el clip al cuerpo y validar la reproducción.",
+  currentStage: "Malla estática validada; pose VBR pendiente",
+  currentSummary: "La malla MCD abre en Blender con 15.260 vértices y 238 grupos TIEW; el bind pose coincide con error máximo 5,4e-7 bajo el mapeo ordinal candidato. La prueba del clip neutral inserta 134 claves, pero la pose se deforma de forma no plausible. Aún hay que resolver el orden de canales y su relación con la pose base.",
+  nextStep: "Resolver la asignación DOF/ConstChanMap y la composición de las rotaciones VBR con LocalTransforms antes de validar playback.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "VBR", title: "Prueba directa de pose neutral queda invalidada", text: "La Action se crea con 27 quaternion y 134 claves, pero los renders quedan distorsionados; al añadir constantes y vector3 la desviación aumenta. Se desconoce si el origen es la asignación de canales o el espacio relativo a LocalTransforms, así que no se afirma playback correcto." },
     { tag: "BLENDER", title: "Malla corporal MCD visible y enlazada en bind pose", text: "El cuerpo masculino se reabrió en Blender con 15.260 vértices, 27.320 triángulos, 238 grupos TIEW y Armature modifier sobre 552 joints/586 nodos. Delta de reposo 5,4e-7. El índice directo sigue siendo candidato y todavía no se aplicó el clip." },
     { tag: "MCD", title: "Pesos e IDs de skinning aislados en TIEW", text: "Los cuerpos base declaran seis influencias por vértice: 15.260 masculino y 15.222 femenino. El cuerpo masculino ya se muestra estático en Blender; el remapeo definitivo de IDs a joints sigue pendiente." },
     { tag: "CBA", title: "La secuencia y el subclip están enlazados", text: "ClipControllerAsset.Anim coincide con la clave __key del DctAnimationAsset analizado." },
@@ -77,6 +78,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "active", title: "Pose VBR directa no coincide con la postura neutral", text: "Se insertaron 27 quaternion dinámicos (134 cuadros) sobre la malla, pero los renders se deforman. El orden DOF y la composición con LocalTransforms siguen sin resolver; el 67% no cambia." },
     { date: "11 DIC 2026", tone: "codex", title: "Malla corporal estática abierta en Blender", text: "MOEG/TIEW reconstruyen un cuerpo con 15.260 vértices, 27.320 triángulos y seis influencias. Al reabrir el .blend, 238 grupos y el armature de 586 nodos conservan bind pose con delta máximo 5,4e-7; el clip y el mapeo definitivo de IDs siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "TIEW confirma pesos e IDs de skinning", text: "El cuerpo masculino y el femenino contienen seis pesos float32 más seis IDs uint16 por vértice; las sumas son 1. Los IDs caben en el SKEL masculino, pero la tabla de paleta y la geometría siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "Matrices del Armature cotejadas contra RSF", text: "En Blender, los 586 huesos conservan la jerarquía (0 padres discrepantes); error máximo de posición 4,77e-7 y angular 0,213°. La pose de la Action sigue pendiente." },
