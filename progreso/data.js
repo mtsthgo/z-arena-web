@@ -5,10 +5,10 @@
  */
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
-  overall: 64,
-  currentStage: "Pesos de skinning MCD identificados",
-  currentSummary: "TIEW confirma seis pesos e IDs por vértice en los cuerpos base (15.260 masculino y 15.222 femenino); los pesos suman 1. La jerarquía RSF y el round-trip de la Action están verificados; faltan geometría y el cruce definitivo de IDs a huesos.",
-  nextStep: "Decodificar la geometría DCTB/MOEG y verificar si los IDs TIEW son directos o usan paleta antes de conectar la malla con la Action.",
+  overall: 67,
+  currentStage: "Malla corporal estática en Blender",
+  currentSummary: "MOEG/TIEW ya producen una vista corporal masculina con 15.260 vértices, 27.320 triángulos, seis influencias y 238 grupos de pesos. El armature RSF conserva 586 nodos; el bind pose coincide con error máximo 5,4e-7 bajo el mapeo ordinal candidato. Falta confirmar la paleta y aplicar el clip.",
+  nextStep: "Confirmar si los IDs TIEW indexan joints directamente o usan una paleta; luego aplicar el clip al cuerpo y validar la reproducción.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -39,8 +39,8 @@ window.UFC_PROGRESS = {
       detail: "Los 116 IDs VBR se validaron contra RigAsset y TIEW aporta IDs de skinning hasta 549, dentro del rango de 552 joints masculinos. El mapeo directo frente a paleta sigue pendiente."
     },
     {
-      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 38, status: "Validación técnica",
-      detail: "El Armature conserva 586 matrices RSF y 27 quaternion coinciden en 134 cuadros. TIEW ya aporta seis pesos e IDs por vértice, pero aún faltan geometría importada, binding probado, pose visible, ejes y tiempo."
+      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 46, status: "Malla estática validada",
+      detail: "Blender reabre el cuerpo MCD: 15.260 vértices, 27.320 triángulos, 238 grupos, seis influencias y Armature modifier. Bind pose con delta máximo 5,4e-7 bajo IDs ordinales candidatos. El clip aún no está aplicado; paleta, ejes y tiempo siguen pendientes."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -48,7 +48,8 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
-    { tag: "MCD", title: "Pesos e IDs de skinning aislados en TIEW", text: "Los cuerpos base declaran seis influencias por vértice: 15.260 masculino y 15.222 femenino. Los pesos float32 suman 1; siguen pendientes la geometría y el remapeo de IDs a joints." },
+    { tag: "BLENDER", title: "Malla corporal MCD visible y enlazada en bind pose", text: "El cuerpo masculino se reabrió en Blender con 15.260 vértices, 27.320 triángulos, 238 grupos TIEW y Armature modifier sobre 552 joints/586 nodos. Delta de reposo 5,4e-7. El índice directo sigue siendo candidato y todavía no se aplicó el clip." },
+    { tag: "MCD", title: "Pesos e IDs de skinning aislados en TIEW", text: "Los cuerpos base declaran seis influencias por vértice: 15.260 masculino y 15.222 femenino. El cuerpo masculino ya se muestra estático en Blender; el remapeo definitivo de IDs a joints sigue pendiente." },
     { tag: "CBA", title: "La secuencia y el subclip están enlazados", text: "ClipControllerAsset.Anim coincide con la clave __key del DctAnimationAsset analizado." },
     { tag: "DCT", title: "Ocho arrays DCT mapeados", text: "Tipos, orden, tamaños y punteros validados en 2.920/2.920 DCT; KeyTimes coincide con NumKeys y DofTableDescBytes con NumFloatVec." },
     { tag: "DCT", title: "Data DCT reconstruido a vectores", text: "El clip corto produce 34×98 vectores y el piloto 504×99. El piloto consume 309.567/309.760 bits; falta confirmar tipos y significado de cada canal." },
@@ -76,6 +77,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Malla corporal estática abierta en Blender", text: "MOEG/TIEW reconstruyen un cuerpo con 15.260 vértices, 27.320 triángulos y seis influencias. Al reabrir el .blend, 238 grupos y el armature de 586 nodos conservan bind pose con delta máximo 5,4e-7; el clip y el mapeo definitivo de IDs siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "TIEW confirma pesos e IDs de skinning", text: "El cuerpo masculino y el femenino contienen seis pesos float32 más seis IDs uint16 por vértice; las sumas son 1. Los IDs caben en el SKEL masculino, pero la tabla de paleta y la geometría siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "Matrices del Armature cotejadas contra RSF", text: "En Blender, los 586 huesos conservan la jerarquía (0 padres discrepantes); error máximo de posición 4,77e-7 y angular 0,213°. La pose de la Action sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "FMT Core no revela aplicación de TimeScale", text: "En la única DLL del paquete local, TimeScale y FPSScale se cargan en SetData, pero no se encontraron llamadas a sus getters. AnimationExporterFBX fija fps=30 y delega en un helper externo; no se infiere el playback del juego." },
