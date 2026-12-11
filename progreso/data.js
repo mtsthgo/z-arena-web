@@ -7,8 +7,8 @@ window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 57,
   currentStage: "Primer VBR corporal decodificado",
-  currentSummary: "El clip neutral ya se decodifica en 134 frames: 41 canales variables y 75 constantes. Los 17 FrameBlockSizes se confirmaron como bytes por bloque de hasta 8 frames y ConstantPalette ya reconstruye los valores constantes. Siguen pendientes unidades, trayectoria y reproducción en Blender.",
-  nextStep: "Contrastar el orden de IDs por tipo con los nombres del rig, resolver los canales float y comprobar cómo aplicar las curvas al SKEL antes de exportar a Blender.",
+  currentSummary: "El clip neutral ya se decodifica en 134 frames: 41 canales variables y 75 constantes. Los 17 FrameBlockSizes son bytes por bloque de hasta 8 frames y ConstantPalette reconstruye los valores constantes. Un barrido encontró VectorOffset en 5.287 de 8.321 VBR; su codec y aplicación a trayectoria siguen pendientes.",
+  nextStep: "Descifrar VectorOffset y contrastarlo con AITrajectory.t, resolver el orden de IDs float y comprobar cómo aplicar las curvas al SKEL antes de exportar a Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -32,7 +32,7 @@ window.UFC_PROGRESS = {
     },
     {
       number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 94, status: "En curso",
-      detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta validar el orden de los canales float, sus unidades y la semántica de reproducción."
+      detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta resolver VectorOffset, la asignación de IDs float, unidades y semántica de reproducción."
     },
     {
       number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 82, status: "En curso",
@@ -59,6 +59,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "116 IDs VBR enlazados a slots nombrados", text: "RigAsset.DofIds + DofSetIdIndices y DofSetAsset.Slots producen 116 candidatos únicos, idénticos en ufc_rig y octagongirl_rig; 95 coinciden con 84 joints del SKEL." },
     { tag: "VBR", title: "Primer clip corporal decodificado", text: "El neutral produce 134 frames: 29 quaternion, 9 vector3 y 3 float variables, además de 75 valores constantes reconstruidos desde ConstantPalette." },
     { tag: "VBR", title: "Bloques y paleta VBR interpretados", text: "FrameBlockSizes son longitudes en bytes que incluyen 3 bytes de cabecera; los 17 bloques cubren Data[908:5698] sin salir de sus límites. Los 279 índices constantes apuntan a 178 floats de paleta." },
+    { tag: "VBR", title: "VectorOffset queda aislado como flujo propio", text: "5.287/8.321 VBR tienen esta región. Su tamaño no sigue una regla simple por bloque ni por cantidad de componentes; falta decodificar su relación con trayectoria." },
     { tag: "VBR", title: "Tipos VBR totales concuerdan con los slots", text: "Los nombres/tipos suman 93 quaternion (.q), 15 vector3 (.t/.s) y 8 float (.vel/.height), igual a los conteos dinámicos+constantes. Se sigue comprobando el orden de IDs para los canales float." },
     { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
@@ -68,6 +69,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "VectorOffset auditado en 8.321 VBR", text: "5.287 assets tienen bytes de VectorOffset; solo 362 coinciden con el número de bloques o con bloques menos uno. El formato y su uso en trayectoria quedan como siguiente investigación." },
     { date: "11 DIC 2026", tone: "codex", title: "116 IDs VBR cruzados con nombres de rig", text: "Los IDs aparecen una vez en DofIds y se asignan a segmentos con igual cantidad de Slots; ambas variantes de rig coinciden en nombres y tipos." },
     { date: "11 DIC 2026", tone: "codex", title: "Decoder VBR del clip neutral", text: "Se reconstruyeron 134 frames, 41 canales variables y 75 constantes. Los 17 bloques son rangos en bytes, incluyen cabeceras de 3 bytes y terminan justo al final de Data." },
     { date: "11 DIC 2026", tone: "codex", title: "IDs VBR ordenados por tipo", text: "Los rangos 0–92, 93–107 y 108–115 son quaternion, vector3 y float. El orden dinámico/constante de quaternion y vector3 coincide con el decoder; float sigue en comprobación." },
