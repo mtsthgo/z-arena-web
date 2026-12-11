@@ -5,10 +5,10 @@
  */
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
-  overall: 61,
+  overall: 62,
   currentStage: "Action VBR integrada en Blender 5.3.1",
-  currentSummary: "FMT confirma el orden quaternion x/y/z/w; en Blender, los 27 canales coinciden con el JSON en los 134 cuadros (3.618 muestras, error máximo 2,98e-8). Falta validar pose, movimiento y malla.",
-  nextStep: "Conectar una malla MCD. FMT.Core carga TimeScale/FPSScale pero no muestra su aplicación; falta encontrar el helper/consumidor y validar la pose y el tiempo.",
+  currentSummary: "Blender conserva los 586 huesos y sus matrices RSF de reposo (error de posición 4,77e-7, angular 0,213°); la Action VBR también coincide con sus 3.618 muestras JSON. Falta validar la pose animada y la malla.",
+  nextStep: "Conectar una malla MCD. FMT.Core carga TimeScale/FPSScale pero no muestra su aplicación; falta encontrar el helper/consumidor y validar pose y tiempo.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -35,12 +35,12 @@ window.UFC_PROGRESS = {
       detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta resolver VectorOffset, la asignación de IDs float, unidades y semántica de reproducción."
     },
     {
-      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 82, status: "En curso",
-      detail: "Los 116 IDs se validaron contra RigAsset y 95 slots coinciden con 84 joints. La muestra neutral se decodifica; queda integrar esos canales con el SKEL y validar su semántica."
+      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 85, status: "En curso",
+      detail: "Los 116 IDs se validaron contra RigAsset y 95 slots coinciden con 84 joints. El Armature tiene 586 padres correctos y sus matrices de reposo coinciden con RSF; falta cerrar el binding de canales."
     },
     {
-      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 32, status: "Validación técnica",
-      detail: "FMT confirma el orden x/y/z/w; 27 canales y 134 cuadros coinciden con el JSON en 3.618 muestras (error máximo 2,98e-8). Falta validar pose visual, aplicación, ejes, unidades, tiempo y malla."
+      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 34, status: "Validación técnica",
+      detail: "El Armature conserva 586 matrices RSF (posición máx. 4,77e-7; ángulo máx. 0,213°) y los 27 quaternion coinciden en 134 cuadros. Falta validar pose animada, aplicación, ejes, unidades, tiempo y malla."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -65,6 +65,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "Sufijos vectoriales distinguen traslación y escala", text: "La asignación candidata de los nueve vector3 variables incluye 8 slots .t y 1 .s; entre los seis constantes hay 3 .t y 3 .s. El orden de los ocho .vel/.height queda pendiente de ConstChanMap." },
     { tag: "BLENDER", title: "FMT confirma carriles quaternion x/y/z/w", text: "VbrAnimationAsset.ConvertToInternal pasa raw[4*i..+3] y los valores constantes a Quaternion(x,y,z,w). El orden de componentes queda confirmado; la comparación con SKEL no resuelve si son rotaciones absolutas o deltas." },
     { tag: "BLENDER", title: "Action VBR cotejada cuadro por cuadro", text: "Tras reabrir el .blend, 27 canales × 134 cuadros (3.618 muestras) coinciden con el JSON decodificado; error absoluto máximo 2,98e-8. Esto no confirma pose ni movimiento visual." },
+    { tag: "SKEL", title: "Matrices de reposo RSF conservadas en Blender", text: "586/586 huesos y sus padres coinciden. Contra las matrices mundiales RSF: error máximo de posición 4,77e-7, ángulo 0,213° y escala 2,89e-5." },
     { tag: "FMT", title: "Aplicación FMT delegada a un helper externo", text: "AnimationExporterFBX serializa rig y canales aparte, fija fps=30 y busca fbx_helper.py. En la DLL FMT.Core local no aparecen llamadas que apliquen TimeScale/FPSScale; el comportamiento del runtime sigue pendiente." },
     { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
@@ -74,6 +75,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Matrices del Armature cotejadas contra RSF", text: "En Blender, los 586 huesos conservan la jerarquía (0 padres discrepantes); error máximo de posición 4,77e-7 y angular 0,213°. La pose de la Action sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "FMT Core no revela aplicación de TimeScale", text: "En la única DLL del paquete local, TimeScale y FPSScale se cargan en SetData, pero no se encontraron llamadas a sus getters. AnimationExporterFBX fija fps=30 y delega en un helper externo; no se infiere el playback del juego." },
     { date: "11 DIC 2026", tone: "codex", title: "Action VBR cotejada en sus 134 cuadros", text: "27 canales dinámicos y 3.618 muestras coinciden con el JSON decodificado tras reabrir el archivo Blender; error máximo 2,98e-8. La pose y el movimiento visible siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "FMT confirma el orden de componentes quaternion VBR", text: "ConvertToInternal lee los carriles dinámicos y constantes como x/y/z/w y crea Quaternion(x,y,z,w). La Action de Blender se reabre con 586 huesos, 108 F-curves y 134 cuadros; la aplicación sobre rest pose sigue pendiente." },
