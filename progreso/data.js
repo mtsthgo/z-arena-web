@@ -6,9 +6,9 @@
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
-  currentStage: "ConstChanMap auditado; semántica runtime y pose VBR pendientes",
-  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. Los 116 IDs coinciden por índice, nombre y tipo entre ufc_rig y octagongirl_rig; 113 segmentos disponibles igualan Slots. En 846 VBR, 825 mapas CCM no vacíos contienen 27.079 bytes entre 0 y 44: con el orden candidato, ninguno cae en los rangos Vector3 o Float. Esto debilita que CCM indexe genéricamente los 116 canales, pero no explica si mapea un subconjunto quaternion u otra tabla. FMT omite el prefijo.",
-  nextStep: "Resolver qué consume ConstChanMap en el runtime y validar el orden ID→slot y la base quaternion por joint desde LocalTransforms; mantener TrajectoryRig aparte y probar el clip completo.",
+  currentStage: "CCM clasificado por familia; semántica runtime y pose VBR pendientes",
+  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. En el CTD corporal, 825 mapas CCM no vacíos suman 27.079 bytes entre 0 y 44; su semántica sigue abierta. El barrido global aisló 130 bytes fuera del tamaño de paleta: aparecen en 65 VBR del CTD virtual ToolChannelToDofVirtualAssetData, enlazado a AnimRigDSL de cámara. Esto clasifica una familia excepcional, pero no decodifica CCM ni cambia el hecho de que la pose VBR corporal aún no se reproduce correctamente.",
+  nextStep: "Seguir el VBR corporal neutral por su CTD y probar la relación CCM→canales con el orden candidato y la pose local de cada joint; mantener cámara y TrajectoryRig separados y validar el clip completo en Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "VBR", title: "Los bytes CCM fuera de paleta pertenecen a VBR de cámara", text: "En 8.321 VBR hay 257.710 bytes CCM no vacíos y ninguno queda fuera a la vez del conteo CTD y la paleta. Los 130 bytes que superan la paleta aparecen en 65 mapas `00 02 01` con paleta de tamaño 1; los 65 usan `ToolChannelToDofVirtualAssetData` y se enlazan a `AnimRigDSL` con CameraArm, CameraEye, Lens, ClipPlanes, DofPlanes, Interest y Trajectory. Se clasifica esta familia, pero CCM sigue sin decodificar. Global 67%; hito 04 92%." },
     { tag: "VBR", title: "Los bytes CCM caen en 0–44 bajo el orden candidato", text: "En 846 VBR, 21 mapas están vacíos y los 27.079 bytes restantes valen 0–44; ninguno cae en los rangos candidatos V3 93–107 o Float 108–115. Debilita que CCM sea un índice genérico de los 116 canales, pero no descarta un mapa quaternion u otro dominio. Global 67%, hito 04 92%." },
     { tag: "VBR", title: "CCM no copia la lista de índices de paleta posterior", text: "En neutral, 7 de 21 valores CCM no aparecen en los 279 índices siguientes; en C7FD, faltan 14 de 26 en la lista de 146. Los conteos por multiplicidad tampoco cubren los prefijos. Se descarta solo la copia directa; otra gramática de CCM sigue pendiente. Global 67%, hito 04 92%." },
     { tag: "SKEL", title: "EAStdC FNV64 tampoco explica los IDs de slot", text: "En 1.392 comparaciones con 116 pares candidatos probé el FNV64 lowercase de EA, nombre completo/base, low32, high32, XOR-fold y bytes invertidos. No hubo coincidencias. Quedan posibles semillas, prefijos u otro método; el orden RigAsset no queda validado. Global 67%, hito 04 92%." },
@@ -101,6 +102,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "CCM fuera de paleta clasificado como familia de cámara", text: "Los 65 VBR responsables de 130 bytes fuera de paleta usan el CTD `ToolChannelToDofVirtualAssetData` y un AnimRigDSL con canales de cámara/lente. La semántica byte a byte sigue abierta. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "El rango CCM no alcanza V3 ni Float en el orden candidato", text: "El barrido de 846 VBR encontró 27.079 bytes no vacíos entre 0 y 44; ninguno entra en las ventanas V3/Float del candidato rig. La interpretación como índice general pierde fuerza, pero aún no se decodifica CCM. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "CCM separado de la tabla de índices de paleta", text: "En dos clips, los valores del prefijo no son copia ni subconjunto directo de los índices de componentes que siguen. Se descarta esa interpretación simple; la gramática CCM continúa abierta. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "FNV64 de EA sin coincidencias para los IDs", text: "Se aplicaron seis reducciones/órdenes de bytes del FNV64 lowercase a 116 nombres candidatos: 0/1.392 coincidencias. Este hash adicional no valida ni invalida el orden RigAsset. Global 67%; hito 04 92%." },
