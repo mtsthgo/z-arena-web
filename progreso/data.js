@@ -4,15 +4,15 @@
  * no un conteo automático de archivos ni de líneas de código.
  */
 window.UFC_PROGRESS = {
-  updatedAt: "2026-12-10",
-  overall: 43,
-  currentStage: "DCT facial cruzado con SKEL",
-  currentSummary: "El piloto agrupa 393 DOFs en 99 Float4: NumFloatVec=ceil(NumFloat/4) en 2.920 DCT y los carriles sobrantes son cero en 2.916. El mapa candidato enlaza 344 canales a 65 joints faciales; falta confirmar explícitamente el orden de componentes y validar los valores en Blender.",
-  nextStep: "Open Code decodifica el VBR corporal. Codex debe confirmar unidades y espacios de los DOFs faciales y preparar curvas respetando la pose base del SKEL.",
+  updatedAt: "2026-12-11",
+  overall: 47,
+  currentStage: "Curvas faciales nombradas",
+  currentSummary: "El piloto DCT ya está exportado como 393 curvas con nombre × 504 frames (198.072 muestras): 344 bindings candidatos cubren 65 joints y 49 controles quedan aparte. El orden x/y/z/w es el mejor de 24 permutaciones globales, pero unidades, espacio y reproducción Blender siguen pendientes.",
+  nextStep: "Open Code continúa con el codec VBR y revisa si existe un reordenamiento explícito en DCT. Codex prepara el importador Blender, conservando KeyTimes y la pose del SKEL sin convertir unidades todavía.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
-    { value: "344", label: "DOFs ↔ joints", detail: "mapa facial candidato" },
-    { value: "65", label: "Joints faciales", detail: "nombres cotejados en SKEL" }
+    { value: "504", label: "Frames decodificados", detail: "KeyTimes 0–503" },
+    { value: "344", label: "Bindings candidatos", detail: "sobre 65 joints SKEL" }
   ],
   route: [
     { at: 15, short: "BIG4", label: "Extracción", state: "done" },
@@ -31,16 +31,16 @@ window.UFC_PROGRESS = {
       detail: "Estructura GD.REF2/DAT2 y ocho arrays tipados confirmados; las referencias de 2.920 DCT se cruzaron con el banco local."
     },
     {
-      number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 72, status: "En curso",
-      detail: "Data DCT está decodificado; el empaque de cuatro floats concuerda en 2.920/2.920 recursos y el mapa del piloto es candidato. Unidades y orden explícito siguen pendientes."
+      number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 86, status: "En curso",
+      detail: "Exportadas 393 curvas × 504 frames (198.072 muestras); KeyTimes UInt16 es 0–503. x/y/z/w queda primero entre 24 órdenes globales, pendiente descartar permutaciones específicas por canal."
     },
     {
-      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 65, status: "En curso",
-      detail: "344 DOFs faciales coinciden por nombre con 65 joints del SKEL. Las variantes comparten padres, pero sus matrices locales difieren; hay que reproducir sobre la pose base correcta."
+      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 75, status: "En curso",
+      detail: "344 canales tienen un binding candidato sobre 65 joints; 49 controles sin match directo se conservan aparte. Las variantes de SKEL comparten padres, pero tienen matrices locales distintas."
     },
     {
-      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 0, status: "Pendiente",
-      detail: "Crear el primer clip animado y comprobar orientación, tiempos y nombres de huesos."
+      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 15, status: "En preparación",
+      detail: "La serie de curvas nombradas está lista como JSON intermedio; falta confirmar unidades, espacio local/global y valores absolutos o aditivos antes de aplicarla al rig."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -53,13 +53,19 @@ window.UFC_PROGRESS = {
     { tag: "DCT", title: "Data DCT reconstruido a vectores", text: "El clip corto produce 34×98 vectores y el piloto 504×99. El piloto consume 309.567/309.760 bits; falta confirmar tipos y significado de cada canal." },
     { tag: "DCT", title: "DCT del corpus identificado como facial", text: "Los 2.920 DctAnimationAsset usan FaceposerDSL → Faceposer. ChannelToDofIds coincide con NumFloat en 2.916; cuatro referencias no aparecen en ufc.cba." },
     { tag: "DCT", title: "Empaque Float4 y relleno final auditados", text: "NumFloatVec=ceil(NumFloat/4) en 2.920/2.920 DCT; los carriles sobrantes tienen bases y anchos de bits cero en 2.916/2.916." },
-    { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden secuencial candidato enlaza 344/393 DOFs con 65 joints faciales por nombre. El componente y el orden del ID aún requieren confirmación explícita." },
+    { tag: "DCT", title: "393 DOFs asociados con 99 canales Float4", text: "El agrupamiento secuencial x/y/z/w ocupa el primer lugar entre 24 permutaciones globales: 74 curvas *_S[XYZ] quedan cerca de escala 1; la permutación explícita por canal sigue pendiente." },
+    { tag: "DCT", title: "Curvas de escala y controles perfilados", text: "Las 74 curvas de escala permanecen entre 0,659 y 1,439. Se distinguen 49 controles; AimTargetY llega a 411,8, así que no se deben tratar todos los floats como transformaciones de hueso." },
+    { tag: "DCT", title: "Curvas nombradas exportadas por frame", text: "JSON intermedio con 393 curvas × 504 frames (198.072 muestras), KeyTimes UInt16 verificado como 0–503; incluye nombres, IDs, componente Float4 y binding candidato al SKEL." },
+    { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
     { tag: "VBR", title: "Conteos del codec VBR validados", text: "En 8.321/8.321 VBR, los conteos dinámicos y constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette coinciden con sus metadatos." },
     { tag: "VBR", title: "Muestra neutral seleccionada para el cuerpo", text: "seq_ufc2_pres_038_pacing_os_stand_neutral enlaza a un VBR de 134 cuadros: 29 canales quaternion, 9 vector3 y 3 float, bajo AnimRigDSL." },
     { tag: "SKEL", title: "Slots VBR cotejados por nombre con el SKEL", text: "El cruce recursivo registra 3.387 slots; 848 entradas comparten nombre base con 84 joints. Esto es evidencia de rig, aún no mapea los 116 IDs a canales." },
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Curvas DCT nombradas exportadas por frame", text: "El JSON intermedio conserva las 198.072 muestras, KeyTimes 0–503, nombres y bindings candidatos; 49 controles quedan sin aplicar al SKEL." },
+    { date: "11 DIC 2026", tone: "codex", title: "393 DOFs asociados con 99 canales Float4", text: "La disposición x/y/z/w es la primera entre 24 permutaciones globales por coherencia de las curvas de escala; la tabla deja la relación por canal como candidata, no explícita." },
+    { date: "11 DIC 2026", tone: "codex", title: "Valores faciales separados por tipo de nombre", text: "74 curvas de escala quedan entre 0,659 y 1,439; 49 controles incluyen AimTargetY hasta 411,8. Se preservan aparte de las 344 curvas con sufijos de transformación." },
     { date: "10 DIC 2026", tone: "codex", title: "344 DOFs faciales cruzados con 65 joints", text: "La asignación Float4 secuencial candidata combina los nombres del TSV de Open Code con el SKEL; 49 controles no tienen una coincidencia directa con joints." },
     { date: "10 DIC 2026", tone: "codex", title: "Empaque Float4 confirmado por conteos y relleno", text: "NumFloatVec=ceil(NumFloat/4) en 2.920 DCT; los carriles sobrantes no tienen datos en 2.916 recursos con relleno." },
     { date: "10 DIC 2026", tone: "codex", title: "Conteos VBR verificados en 8.321 assets", text: "Los seis conteos dinámicos/constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette concuerdan con sus metadatos en todo el banco." },
