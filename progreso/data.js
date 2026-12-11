@@ -8,7 +8,7 @@ window.UFC_PROGRESS = {
   overall: 61,
   currentStage: "Action VBR integrada en Blender 5.3.1",
   currentSummary: "FMT confirma el orden quaternion x/y/z/w; en Blender, los 27 canales coinciden con el JSON en los 134 cuadros (3.618 muestras, error máximo 2,98e-8). Falta validar pose, movimiento y malla.",
-  nextStep: "Conectar una malla MCD y su palette de huesos; resolver transforms absolutos/delta y tiempo efectivo para validar el movimiento en Blender.",
+  nextStep: "Conectar una malla MCD. FMT.Core carga TimeScale/FPSScale pero no muestra su aplicación; falta encontrar el helper/consumidor y validar la pose y el tiempo.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -65,6 +65,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "Sufijos vectoriales distinguen traslación y escala", text: "La asignación candidata de los nueve vector3 variables incluye 8 slots .t y 1 .s; entre los seis constantes hay 3 .t y 3 .s. El orden de los ocho .vel/.height queda pendiente de ConstChanMap." },
     { tag: "BLENDER", title: "FMT confirma carriles quaternion x/y/z/w", text: "VbrAnimationAsset.ConvertToInternal pasa raw[4*i..+3] y los valores constantes a Quaternion(x,y,z,w). El orden de componentes queda confirmado; la comparación con SKEL no resuelve si son rotaciones absolutas o deltas." },
     { tag: "BLENDER", title: "Action VBR cotejada cuadro por cuadro", text: "Tras reabrir el .blend, 27 canales × 134 cuadros (3.618 muestras) coinciden con el JSON decodificado; error absoluto máximo 2,98e-8. Esto no confirma pose ni movimiento visual." },
+    { tag: "FMT", title: "Aplicación FMT delegada a un helper externo", text: "AnimationExporterFBX serializa rig y canales aparte, fija fps=30 y busca fbx_helper.py. En la DLL FMT.Core local no aparecen llamadas que apliquen TimeScale/FPSScale; el comportamiento del runtime sigue pendiente." },
     { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
     { tag: "VBR", title: "Conteos del codec VBR validados", text: "En 8.321/8.321 VBR, los conteos dinámicos y constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette coinciden con sus metadatos." },
@@ -73,6 +74,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "FMT Core no revela aplicación de TimeScale", text: "En la única DLL del paquete local, TimeScale y FPSScale se cargan en SetData, pero no se encontraron llamadas a sus getters. AnimationExporterFBX fija fps=30 y delega en un helper externo; no se infiere el playback del juego." },
     { date: "11 DIC 2026", tone: "codex", title: "Action VBR cotejada en sus 134 cuadros", text: "27 canales dinámicos y 3.618 muestras coinciden con el JSON decodificado tras reabrir el archivo Blender; error máximo 2,98e-8. La pose y el movimiento visible siguen pendientes." },
     { date: "11 DIC 2026", tone: "codex", title: "FMT confirma el orden de componentes quaternion VBR", text: "ConvertToInternal lee los carriles dinámicos y constantes como x/y/z/w y crea Quaternion(x,y,z,w). La Action de Blender se reabre con 586 huesos, 108 F-curves y 134 cuadros; la aplicación sobre rest pose sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "Tipo Float verificado para el DCT piloto", text: "El schema define LayoutEntry.Type en +0x10; los 401 slots Faceposer son tipo 10 y los 393 IDs del CTD coinciden en orden tras saltar ocho entradas." },
