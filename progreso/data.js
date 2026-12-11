@@ -7,7 +7,7 @@ window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
   currentStage: "GLTF de control verificado; pose VBR original pendiente",
-  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. Los 116 IDs VBR tienen un slot candidato único e idéntico en ufc_rig y octagongirl_rig; 95 nombres cruzan 84 joints y 21 son controles/trajectory. El filtro SKEL y cuatro hipótesis de espacio quaternion siguen dejando la pose deformada; el orden ID→slot continúa como candidato.",
+  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. Los 116 IDs coinciden por índice de slot, nombre y tipo entre ufc_rig y octagongirl_rig; 113 de 113 segmentos RigAsset con asset disponible concuerdan con Slots. El filtro SKEL y cuatro hipótesis quaternion aún dejan la pose deformada.",
   nextStep: "Verificar el orden ID→slot y derivar la base quaternion por joint desde LocalTransforms; mantener TrajectoryRig aparte y validar el clip completo.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
@@ -35,8 +35,8 @@ window.UFC_PROGRESS = {
       detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta resolver VectorOffset, la asignación de IDs float, unidades y semántica de reproducción."
     },
     {
-      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 90, status: "Candidato corroborado",
-      detail: "Los 116 IDs tienen un slot único e idéntico en ufc_rig/octagongirl_rig y todos caen en segmentos con conteo coincidente. 95 nombres cruzan 84 joints; 21 son controles/trajectory. La semántica del orden sigue como candidata."
+      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 92, status: "Candidato reforzado",
+      detail: "Los 116 IDs coinciden por índice, nombre y tipo entre ambos rigs. Los 113 segmentos con DofSetAsset disponible igualan su conteo de Slots; 17 assets faltan en la muestra. El orden runtime sigue como candidato."
     },
     {
       number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 57, status: "Skinning parcial corroborado",
@@ -48,6 +48,7 @@ window.UFC_PROGRESS = {
     }
   ],
   evidence: [
+    { tag: "SKEL", title: "113 segmentos RigAsset coinciden con Slots disponibles", text: "En ufc_rig coinciden 87/87 sets presentes y en octagongirl_rig 26/26; 15 y 2 assets no estaban en el CBA muestreado. Los 116 IDs VBR tienen el mismo índice, nombre y tipo de slot en ambos rigs. DofSetKey difiere en 78 casos por variante, así que no es una clave comparable. Refuerza el candidato estático; runtime pendiente." },
     { tag: "VBR", title: "Cuatro espacios quaternion no recuperan la pose", text: "Con 84 joints directos y el orden experimental zxwy probé quaternion directo, inverso, rest_local⁻¹ × q y conversión global jerárquica a basis local. Ningún render es plausible; el movimiento medio de vértice frente a bind va de 1,284 a 3,018 unidades. El orden ID→slot y la base por joint siguen abiertos." },
     { tag: "VBR", title: "El filtro de 84 joints SKEL no recupera la pose", text: "Se repitieron las 24 permutaciones quaternion aplicando solo 84 joints candidatos directos y excluyendo 9 canales de control/trajectory. La mejor permutación deja 31,24° de error angular mediano frente al rest local (13/84 ≤10°); los renders aún muestran la figura deformada. El orden ID→slot y la base local siguen abiertos." },
     { tag: "GLTF", title: "GLB conserva skinning, jerarquía y una acción manual", text: "Round-trip Blender 5.3.1: 15.260 vértices, 27.320 caras y 586 huesos sin diferencias parentales. Se mantienen hasta seis influencias; error máximo de peso 2,15e-4. La pose LeftFoot de frames 1/7/13 mueve 1.035 vértices con error mundial máximo de 8,21e-6. Acción sintética, no VBR UFC." },
@@ -94,6 +95,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Límites de slots RigAsset cotejados en 113 assets", text: "Los 87 segmentos ufc_rig y 26 octagongirl_rig con DofSetAsset disponible igualan Slots. Los 116 IDs coinciden entre rigs por slot_index, nombre y tipo, aunque 78 usan DofSetKey distintos. Hito 04 sube a 92% como candidato reforzado; global 67%, playback original pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "Cuatro espacios de quaternion aún deforman el cuerpo", text: "Con los 84 joints candidatos probé aplicación directa, inversa, local absoluta y global jerárquica a basis local. Ninguna da una pose corporal plausible. La prueba no confirma que el clip sea neutral ni que ID→slot sea definitivo. Global 67%; reproducción original pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "El barrido quaternion solo de joints SKEL sigue deformado", text: "Con 84 joints candidatos y sin 9 canales control/trajectory, la mejor de 24 permutaciones conserva 31,24° de error mediano contra el rest local; los renders no son una pose válida. El filtrado no resuelve el orden ID→slot ni la base por joint. Global 67%; playback original pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "Mapeo candidato VBR→Rig corroborado entre dos rigs", text: "Los 116 IDs coinciden 116/116 entre ufc_rig y octagongirl_rig y en conteos de slots. 95 nombres cruzan 84 joints y 21 son controles/trajectory. Hito de esqueleto 90%; global 67% mientras el playback original sigue pendiente." },
