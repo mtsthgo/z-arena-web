@@ -7,8 +7,8 @@ window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
   overall: 67,
   currentStage: "GLTF de control verificado; pose VBR original pendiente",
-  currentSummary: "El cuerpo MCD con 15.260 vértices y 586 huesos conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. En Blender, asignar AITrajectory.t por nombre desplazó la figura; al filtrar slots sin joint SKEL, quedaron tres `.t` candidatos y el movimiento fue de solo 0,011252. El crosswalk aún no valida el orden ID→slot. Falta separar trayectoria, mapear canales y reproducir el VBR original.",
-  nextStep: "Validar el orden de IDs VBR contra slots/joints SKEL y mantener TrajectoryRig aparte; resolver las rotaciones y volver a probar el clip completo.",
+  currentSummary: "El cuerpo MCD conserva jerarquía, pesos y una acción GLB de control. El IL completo de FMT.Core no consume VectorOffsetScale. Los 116 IDs VBR tienen un slot candidato único e idéntico en ufc_rig y octagongirl_rig; 95 nombres cruzan 84 joints y 21 son controles/trajectory. La segmentación por DofSetIdIndices sigue siendo candidata, y Blender aún no reproduce el clip original.",
+  nextStep: "Validar semántica/orden de los slots candidatos y el espacio de quaternion; mantener TrajectoryRig aparte y probar el clip completo.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -35,8 +35,8 @@ window.UFC_PROGRESS = {
       detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta resolver VectorOffset, la asignación de IDs float, unidades y semántica de reproducción."
     },
     {
-      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 88, status: "Cruce candidato",
-      detail: "Los 116 IDs VBR se validaron contra RigAsset y TIEW aporta IDs de skinning hasta 549, dentro del rango de 552 joints masculinos. El mapeo directo frente a paleta sigue pendiente."
+      number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 90, status: "Candidato corroborado",
+      detail: "Los 116 IDs tienen un slot único e idéntico en ufc_rig/octagongirl_rig y todos caen en segmentos con conteo coincidente. 95 nombres cruzan 84 joints; 21 son controles/trajectory. La semántica del orden sigue como candidata."
     },
     {
       number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 57, status: "Skinning parcial corroborado",
@@ -60,6 +60,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "VectorOffset idéntico acompaña curvas V3 distintas", text: "En 20 clips con igual CTD/conteos y VectorOffset `01000181`, `NumKeys` varía entre 112 y 161. El rango del primer V3 dinámico cambia en los 3 ejes (20 rangos X, 19 Y y 20 Z). Esos cuatro bytes no son las muestras V3 por cuadro; todavía pueden ser metadatos compartidos de codec, escala o sesgo." },
     { tag: "FMT", title: "FMT.Core completo no contiene consumidor de VectorOffsetScale", text: "Barrido case-insensitive de todo el IL de la DLL local: las seis coincidencias son declaraciones, lectura del nombre del campo y copia de _vecOffScale a VbrAnimation.VecOffScale. No hay lectura posterior ni consumidor en esa DLL. La reconstrucción v40 queda descartada; el runtime de UFC 4 sigue sin verificarse." },
     { tag: "BLENDER", title: "TrajectoryRig no debe asignarse por nombre como joint SKEL", text: "El preview por nombre aplicó AITrajectory.t y movió la figura fuera del encuadre. El crosswalk lo marca sin joint SKEL. Al filtrar canales sin coincidencia directa, quedaron Hips.t y ambas manos como candidatos; la malla varió solo 0,011252 entre los extremos. El crosswalk aún no verifica el orden ID→slot y no se aplicaron rotaciones." },
+    { tag: "SKEL", title: "116 IDs VBR tienen el mismo slot candidato en dos rigs", text: "Cruce entre ufc_rig y octagongirl_rig: 116/116 IDs tienen slot único, mapas idénticos y segmentos con conteo de slots coincidente. Los tipos concuerdan con 93 quaternion, 15 V3 y 8 Float. 95 nombres cruzan 84 joints; 21 son controles. El orden ID→slot sigue como candidato, sin validación de runtime." },
     { tag: "VBR", title: "CCM varía con el clip aun bajo el mismo rig", text: "El barrido cubre 8.321 VBR sin errores de límites. El tamaño CCM no equivale al conteo dinámico o constante. En 64 recursos con la misma clave CTD y los mismos conteos aparecen 12 patrones, principalmente de 39 B; la semántica sigue abierta." },
     { tag: "VBR", title: "Cotejo de quaternion contra rest pose no confirma mapeo directo", text: "Auditoría en Blender: 58 canales constantes y 27 dinámicos con nombre coincidente. El error angular mediano contra rest local es 172,61° y 83,23°, respectivamente; solo 1/58 constantes y 3/27 dinámicos quedan a ≤10° en la primera muestra. Esto no distingue CCM/orden, espacio de coordenadas o clip no neutral; no valida playback." },
     { tag: "BLENDER", title: "Malla corporal MCD visible y enlazada en bind pose", text: "El cuerpo masculino se reabrió en Blender con 15.260 vértices, 27.320 triángulos, 238 grupos TIEW y Armature modifier sobre 552 joints/586 nodos. Delta de reposo 5,4e-7. El índice directo sigue siendo candidato y todavía no se aplicó el clip." },
@@ -91,6 +92,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Mapeo candidato VBR→Rig corroborado entre dos rigs", text: "Los 116 IDs coinciden 116/116 entre ufc_rig y octagongirl_rig y en conteos de slots. 95 nombres cruzan 84 joints y 21 son controles/trajectory. Hito de esqueleto 90%; global 67% mientras el playback original sigue pendiente." },
     { date: "11 DIC 2026", tone: "codex", title: "TrajectoryRig separado de los candidatos a joint SKEL", text: "En Blender, mapear AITrajectory.t por nombre desplazó la figura; el crosswalk no lo asocia a un joint SKEL. El filtro deja tres `.t` candidatos con movimiento de malla 0,011252, pero ID→slot sigue sin validar. Global: 67%." },
     { date: "11 DIC 2026", tone: "codex", title: "Barrido completo confirma que FMT.Core no consume VectorOffsetScale", text: "El IL de toda la DLL contiene solo las declaraciones y la copia del campo, sin lectura durante el decode. La fórmula ensayada en v40 queda descartada; esto no determina qué hace el runtime del juego. Global: 67%." },
     { date: "11 DIC 2026", tone: "codex", title: "Corrección: FMT.Core no usa VectorOffsetScale en este decode", text: "Revisión directa de la DLL local: VectorOffsetScale se carga y reenvía, pero no se lee al decodificar; las posiciones se emiten desde curvas interpoladas. La fórmula aplicada exploratoriamente queda descartada como confirmada. Runtime de UFC 4 pendiente; global 67%." },
