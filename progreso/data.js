@@ -54,6 +54,7 @@ window.UFC_PROGRESS = {
     { tag: "DCT", title: "DCT del corpus identificado como facial", text: "Los 2.920 DctAnimationAsset usan FaceposerDSL → Faceposer. ChannelToDofIds coincide con NumFloat en 2.916; cuatro referencias no aparecen en ufc.cba." },
     { tag: "DCT", title: "Empaque Float4 y relleno final auditados", text: "NumFloatVec=ceil(NumFloat/4) en 2.920/2.920 DCT; los carriles sobrantes tienen bases y anchos de bits cero en 2.916/2.916." },
     { tag: "DCT", title: "393 DOFs asociados con 99 canales Float4", text: "El agrupamiento secuencial x/y/z/w ocupa el primer lugar entre 24 permutaciones globales: 74 curvas *_S[XYZ] quedan cerca de escala 1; la permutación explícita por canal sigue pendiente." },
+    { tag: "DCT", title: "Los 393 DOFs del piloto son slots Float", text: "LayoutEntry.Type=10 identifica Float en las 401 entradas Faceposer; el CTD del piloto conserva 393 nombres en el mismo orden tras ocho omisiones. No hay índice de permutación explícito en DctAnimationAsset." },
     { tag: "DCT", title: "Curvas de escala y controles perfilados", text: "Las 74 curvas de escala permanecen entre 0,659 y 1,439. Se distinguen 49 controles; AimTargetY llega a 411,8, así que no se deben tratar todos los floats como transformaciones de hueso." },
     { tag: "DCT", title: "Curvas nombradas exportadas por frame", text: "JSON intermedio con 393 curvas × 504 frames (198.072 muestras), KeyTimes UInt16 verificado como 0–503; incluye nombres, IDs, componente Float4 y binding candidato al SKEL." },
     { tag: "VBR", title: "116 IDs VBR enlazados a slots nombrados", text: "RigAsset.DofIds + DofSetIdIndices y DofSetAsset.Slots producen 116 candidatos únicos, idénticos en ufc_rig y octagongirl_rig; 95 coinciden con 84 joints del SKEL." },
@@ -69,6 +70,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "11 DIC 2026", tone: "codex", title: "Tipo Float verificado para el DCT piloto", text: "El schema define LayoutEntry.Type en +0x10; los 401 slots Faceposer son tipo 10 y los 393 IDs del CTD coinciden en orden tras saltar ocho entradas." },
     { date: "11 DIC 2026", tone: "codex", title: "VectorOffset auditado en 8.321 VBR", text: "5.287 assets tienen bytes de VectorOffset; solo 362 coinciden con el número de bloques o con bloques menos uno. El formato y su uso en trayectoria quedan como siguiente investigación." },
     { date: "11 DIC 2026", tone: "codex", title: "116 IDs VBR cruzados con nombres de rig", text: "Los IDs aparecen una vez en DofIds y se asignan a segmentos con igual cantidad de Slots; ambas variantes de rig coinciden en nombres y tipos." },
     { date: "11 DIC 2026", tone: "codex", title: "Decoder VBR del clip neutral", text: "Se reconstruyeron 134 frames, 41 canales variables y 75 constantes. Los 17 bloques son rangos en bytes, incluyen cabeceras de 3 bytes y terminan justo al final de Data." },
