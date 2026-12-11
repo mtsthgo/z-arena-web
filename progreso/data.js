@@ -5,19 +5,19 @@
  */
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
-  overall: 51,
-  currentStage: "IDs VBR cruzados con el rig",
-  currentSummary: "En el VBR neutral, los 116 IDs se asociaron con slots nombrados candidatos en ufc_rig y octagongirl_rig; ambas variantes coinciden. 95 slots corresponden a 84 joints. Los IDs están agrupados por tipo y sus límites coinciden con los conteos VBR; la partición dinámica dentro de cada grupo y FrameBlockSizes siguen pendientes.",
-  nextStep: "Open Code contrasta los prefijos dinámicos candidatos con Data y ConstantPalette, y determina cómo FrameBlockSizes delimita cada bloque. Codex prepara el decoder usando la tabla de nombres y tipos.",
+  overall: 57,
+  currentStage: "Primer VBR corporal decodificado",
+  currentSummary: "El clip neutral ya se decodifica en 134 frames: 41 canales variables y 75 constantes. Los 17 FrameBlockSizes se confirmaron como bytes por bloque de hasta 8 frames y ConstantPalette ya reconstruye los valores constantes. Siguen pendientes unidades, trayectoria y reproducción en Blender.",
+  nextStep: "Contrastar el orden de IDs por tipo con los nombres del rig, resolver los canales float y comprobar cómo aplicar las curvas al SKEL antes de exportar a Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
-    { value: "116", label: "Slots VBR mapeados", detail: "IDs a nombres candidatos" },
-    { value: "84", label: "Joints del rig", detail: "95 slots coinciden por nombre" }
+    { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
+    { value: "17", label: "Bloques de 8 frames", detail: "límites en bytes comprobados" }
   ],
   route: [
     { at: 15, short: "BIG4", label: "Extracción", state: "done" },
     { at: 36, short: "CBA", label: "Estructuras", state: "active" },
-    { at: 59, short: "DCT", label: "Keyframes", state: "active" },
+    { at: 59, short: "DCT/VBR", label: "Keyframes", state: "active" },
     { at: 81, short: "SKEL", label: "Esqueleto", state: "active" },
     { at: 100, short: "BLENDER", label: "Reproducción", state: "pending" }
   ],
@@ -31,12 +31,12 @@ window.UFC_PROGRESS = {
       detail: "Estructura GD.REF2/DAT2 y ocho arrays tipados confirmados; las referencias de 2.920 DCT se cruzaron con el banco local."
     },
     {
-      number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 90, status: "En curso",
-      detail: "DCT exportado a 393 curvas × 504 frames. En el VBR, los 116 IDs están en grupos por tipo cuyas fronteras coinciden con los conteos; hay que confirmar la partición dinámica contra Data y la paleta."
+      number: "03", title: "Decodificar los canales de movimiento", owner: "Open Code + Codex", progress: 94, status: "En curso",
+      detail: "DCT exportado a 393 curvas × 504 frames y primer VBR corporal decodificado en 134 frames. Falta validar el orden de los canales float, sus unidades y la semántica de reproducción."
     },
     {
       number: "04", title: "Relacionar canales con el esqueleto", owner: "Codex", progress: 82, status: "En curso",
-      detail: "El VBR asocia 95 slots con 84 joints y los nombres coinciden en dos rigs. La tabla usa segmentos candidatos de DofIds; la semántica de los canales sigue en revisión."
+      detail: "Los 116 IDs se validaron contra RigAsset y 95 slots coinciden con 84 joints. La muestra neutral se decodifica; queda integrar esos canales con el SKEL y validar su semántica."
     },
     {
       number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 15, status: "En preparación",
@@ -57,8 +57,10 @@ window.UFC_PROGRESS = {
     { tag: "DCT", title: "Curvas de escala y controles perfilados", text: "Las 74 curvas de escala permanecen entre 0,659 y 1,439. Se distinguen 49 controles; AimTargetY llega a 411,8, así que no se deben tratar todos los floats como transformaciones de hueso." },
     { tag: "DCT", title: "Curvas nombradas exportadas por frame", text: "JSON intermedio con 393 curvas × 504 frames (198.072 muestras), KeyTimes UInt16 verificado como 0–503; incluye nombres, IDs, componente Float4 y binding candidato al SKEL." },
     { tag: "VBR", title: "116 IDs VBR enlazados a slots nombrados", text: "RigAsset.DofIds + DofSetIdIndices y DofSetAsset.Slots producen 116 candidatos únicos, idénticos en ufc_rig y octagongirl_rig; 95 coinciden con 84 joints del SKEL." },
-    { tag: "VBR", title: "Tipos VBR totales concuerdan con los slots", text: "Los nombres/tipos suman 93 quaternion (.q), 15 vector3 (.t/.s) y 8 float (.vel/.height), igual a los conteos dinámicos+constantes. La partición exacta sigue pendiente." },
-    { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float; las fronteras coinciden con 29+64, 9+6 y 3+5. El prefijo dinámico dentro de cada grupo aún debe cotejarse con Data." },
+    { tag: "VBR", title: "Primer clip corporal decodificado", text: "El neutral produce 134 frames: 29 quaternion, 9 vector3 y 3 float variables, además de 75 valores constantes reconstruidos desde ConstantPalette." },
+    { tag: "VBR", title: "Bloques y paleta VBR interpretados", text: "FrameBlockSizes son longitudes en bytes que incluyen 3 bytes de cabecera; los 17 bloques cubren Data[908:5698] sin salir de sus límites. Los 279 índices constantes apuntan a 178 floats de paleta." },
+    { tag: "VBR", title: "Tipos VBR totales concuerdan con los slots", text: "Los nombres/tipos suman 93 quaternion (.q), 15 vector3 (.t/.s) y 8 float (.vel/.height), igual a los conteos dinámicos+constantes. Se sigue comprobando el orden de IDs para los canales float." },
+    { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
     { tag: "VBR", title: "Conteos del codec VBR validados", text: "En 8.321/8.321 VBR, los conteos dinámicos y constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette coinciden con sus metadatos." },
     { tag: "VBR", title: "Muestra neutral seleccionada para el cuerpo", text: "seq_ufc2_pres_038_pacing_os_stand_neutral enlaza a un VBR de 134 cuadros: 29 canales quaternion, 9 vector3 y 3 float, bajo AnimRigDSL." },
@@ -67,7 +69,8 @@ window.UFC_PROGRESS = {
   ],
   timeline: [
     { date: "11 DIC 2026", tone: "codex", title: "116 IDs VBR cruzados con nombres de rig", text: "Los IDs aparecen una vez en DofIds y se asignan a segmentos con igual cantidad de Slots; ambas variantes de rig coinciden en nombres y tipos." },
-    { date: "11 DIC 2026", tone: "codex", title: "IDs VBR ordenados por tipo", text: "Los rangos 0–92, 93–107 y 108–115 son quaternion, vector3 y float. La selección dinámica dentro de cada rango sigue sin confirmarse." },
+    { date: "11 DIC 2026", tone: "codex", title: "Decoder VBR del clip neutral", text: "Se reconstruyeron 134 frames, 41 canales variables y 75 constantes. Los 17 bloques son rangos en bytes, incluyen cabeceras de 3 bytes y terminan justo al final de Data." },
+    { date: "11 DIC 2026", tone: "codex", title: "IDs VBR ordenados por tipo", text: "Los rangos 0–92, 93–107 y 108–115 son quaternion, vector3 y float. El orden dinámico/constante de quaternion y vector3 coincide con el decoder; float sigue en comprobación." },
     { date: "11 DIC 2026", tone: "codex", title: "Curvas DCT nombradas exportadas por frame", text: "El JSON intermedio conserva las 198.072 muestras, KeyTimes 0–503, nombres y bindings candidatos; 49 controles quedan sin aplicar al SKEL." },
     { date: "11 DIC 2026", tone: "codex", title: "393 DOFs asociados con 99 canales Float4", text: "La disposición x/y/z/w es la primera entre 24 permutaciones globales por coherencia de las curvas de escala; la tabla deja la relación por canal como candidata, no explícita." },
     { date: "11 DIC 2026", tone: "codex", title: "Valores faciales separados por tipo de nombre", text: "74 curvas de escala quedan entre 0,659 y 1,439; 49 controles incluyen AimTargetY hasta 411,8. Se preservan aparte de las 344 curvas con sufijos de transformación." },
