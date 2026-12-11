@@ -5,10 +5,10 @@
  */
 window.UFC_PROGRESS = {
   updatedAt: "2026-12-11",
-  overall: 57,
-  currentStage: "Importadores experimentales SKEL + VBR preparados",
-  currentSummary: "Hay una ruta prototipo para crear un Armature desde el SKEL y generar una Action desde el VBR neutral de 134 frames. Por nombre coinciden 27/29 quaternion variables y 4/9 vector3 variables. Es cobertura nominal; ejes, orientación, pose base, unidades, FPS efectivo y reproducción aún requieren inspección en Blender.",
-  nextStep: "Resolver ConstChanMap y la semántica de canales; luego ejecutar ambos importadores en Blender y comprobar orientación, trayectoria, tiempo y pose contra el rig.",
+  overall: 59,
+  currentStage: "Action VBR integrada en Blender 5.3.1",
+  currentSummary: "La jerarquía RSF creó 586 huesos y la Action neutral de 134 cuadros se evaluó en Blender: 27 canales quaternion dinámicos, 108 F-curves y 14.472 puntos. La opción de constantes y .t/.s también corrió. Esto valida la importación mecánica, no el orden quaternion, la pose visual, los ejes, las unidades ni el tiempo del juego.",
+  nextStep: "Confirmar la semántica de .q/.t/.s y TimeScale, y revisar la pose animada contra el rig y su geometría MCD antes de exportar.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -39,8 +39,8 @@ window.UFC_PROGRESS = {
       detail: "Los 116 IDs se validaron contra RigAsset y 95 slots coinciden con 84 joints. La muestra neutral se decodifica; queda integrar esos canales con el SKEL y validar su semántica."
     },
     {
-      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 15, status: "En preparación",
-      detail: "Dos scripts experimentales preparan Armature RSF y Action VBR. Por nombre coinciden 27/29 quaternion variables y 4/9 vector3 variables; aún no se ejecutaron en Blender y no se validaron roll/ejes, pose base, unidades ni tiempo."
+      number: "05", title: "Reconstruir y reproducir en Blender", owner: "Equipo", progress: 30, status: "Validación técnica",
+      detail: "Blender 5.3.1 creó 586 huesos desde RSF y evaluó una Action VBR de 134 cuadros (27 canales quaternion, 108 F-curves). La ruta opcional creó 352 F-curves. Falta validar orden, pose visual, ejes, unidades, tiempo y malla."
     },
     {
       number: "06", title: "Exportar una salida utilizable", owner: "Equipo", progress: 0, status: "Pendiente",
@@ -63,7 +63,7 @@ window.UFC_PROGRESS = {
     { tag: "VBR", title: "VectorOffset queda aislado como flujo propio", text: "5.287/8.321 VBR tienen esta región. Su tamaño no sigue una regla simple por bloque ni por cantidad de componentes; falta decodificar su relación con trayectoria." },
     { tag: "VBR", title: "Tipos VBR totales concuerdan con los slots", text: "Los nombres/tipos suman 93 quaternion (.q), 15 vector3 (.t/.s) y 8 float (.vel/.height), igual a los conteos dinámicos+constantes. Se sigue comprobando el orden de IDs para los canales float." },
     { tag: "VBR", title: "Sufijos vectoriales distinguen traslación y escala", text: "La asignación candidata de los nueve vector3 variables incluye 8 slots .t y 1 .s; entre los seis constantes hay 3 .t y 3 .s. El orden de los ocho .vel/.height queda pendiente de ConstChanMap." },
-    { tag: "BLENDER", title: "Cobertura nominal hacia el SKEL medida", text: "En el neutral, 27/29 quaternion dinámicos y 4/9 vector3 dinámicos comparten nombre con joints/transforms. Es solo unión nominal: no confirma atributo de pose, espacio, unidades ni playback." },
+    { tag: "BLENDER", title: "Importación mecánica ejecutada en Blender 5.3.1", text: "586 huesos RSF y una Action neutral de 134 cuadros; el quaternion de frame 1 coincide con el JSON a 2,87e-9 bajo la opción xyzw. Se verificó inserción de curvas, no reproducción visual ni semántica de ejes/pose." },
     { tag: "VBR", title: "IDs almacenados agrupados por tipo", text: "ChannelToDofIds[0..92] son quaternion, [93..107] vector3 y [108..115] float. El decoder confirma el orden dinámico/constante de quaternion y vector3; la asignación de los ocho canales float sigue en comprobación." },
     { tag: "SKEL", title: "Canales faciales cruzados con joints", text: "El orden x/y/z/w enlaza 344/393 DOFs con 65 joints faciales y es el mejor de 24 permutaciones globales. No aparece un campo que confirme reordenamientos por canal." },
     { tag: "VBR", title: "Conteos del codec VBR validados", text: "En 8.321/8.321 VBR, los conteos dinámicos y constantes suman ChannelToDofIds; FrameBlockSizes y ConstantPalette coinciden con sus metadatos." },
@@ -72,7 +72,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
-    { date: "11 DIC 2026", tone: "codex", title: "Cobertura nominal VBR → SKEL para Blender", text: "Un cruce offline encuentra 27/29 quaternion variables y 4/9 vector3 variables por nombre en los nodos del SKEL. Los importadores aún no se ejecutaron y la semántica de transforms sigue abierta." },
+    { date: "11 DIC 2026", tone: "codex", title: "Cadena SKEL → Action ejecutada en Blender 5.3.1", text: "Se crearon 586 huesos y la Action VBR de 134 cuadros; la ruta opcional de constantes/.t/.s produjo 352 F-curves lineales. El .blend se reabrió. La reproducción visual y la semántica de pose siguen abiertas." },
     { date: "11 DIC 2026", tone: "codex", title: "Tipo Float verificado para el DCT piloto", text: "El schema define LayoutEntry.Type en +0x10; los 401 slots Faceposer son tipo 10 y los 393 IDs del CTD coinciden en orden tras saltar ocho entradas." },
     { date: "11 DIC 2026", tone: "codex", title: "DCT facial aún no coincide con la pose local base", text: "Additive=0, pero frame 0 no correlaciona con las traslaciones locales del SKEL. No aplicamos las curvas como transforms absolutos hasta resolver espacio y base." },
     { date: "11 DIC 2026", tone: "codex", title: "VectorOffset auditado en 8.321 VBR", text: "5.287 assets tienen bytes de VectorOffset; solo 362 coinciden con el número de bloques o con bloques menos uno. El formato y su uso en trayectoria quedan como siguiente investigación." },
