@@ -4,11 +4,11 @@
  * no un conteo automático de archivos ni de líneas de código.
  */
 window.UFC_PROGRESS = {
-  updatedAt: "2026-12-11",
+  updatedAt: "2026-12-12",
   overall: 67,
-  currentStage: "CCM cruza a quaternion candidato; colisiones semánticas sin resolver",
-  currentSummary: "El cruce estático de 27.079 bytes CCM del CTD corporal cae en slots quaternion candidatos, pero las muestras neutral y C7FD muestran que destinos repetidos agrupan curvas muy distintas (hasta 169,9° y 180°). Se descarta fusionar canales por destino sin entender la regla; la pose original sigue sin reproducirse.",
-  nextStep: "Determinar qué selecciona cada byte CCM y cómo se aplica a los canales antes de probar otra asignación en Blender; no asumir que destinos repetidos se pueden fusionar.",
+  currentStage: "Significado de CCM ambiguo: slots quaternion o paleta",
+  currentSummary: "Los 27.079 bytes CCM del CTD corporal caben tanto en el rango de slots quaternion como en el de índices ConstantPalette; el rango no decide entre ambos. Además, neutral y C7FD tienen destinos repetidos con curvas distintas. Falta descifrar la operación de CCM antes de asignar huesos y reproducir el clip.",
+  nextStep: "Decodificar la estructura/consumidor de ConstChanMap o hallar una relación que distinga ordinales Q de índices de paleta; luego probar la asignación en Blender.",
   quickStats: [
     { value: "4.349", label: "CBA extraídos", detail: "validación registrada" },
     { value: "41", label: "Canales VBR variables", detail: "primer clip neutral decodificado" },
@@ -49,7 +49,7 @@ window.UFC_PROGRESS = {
   ],
   evidence: [
     { tag: "VBR", title: "Colisiones CCM reúnen curvas quaternion distintas", text: "Neutral: 2 destinos repetidos entre 29 bytes; uno agrupa 7 canales y llega a 169,926° de diferencia. C7FD: 9 destinos repetidos entre 39 bytes; el grupo mayor llega a 179,987°. Se descarta el scatter con fusión directa, no el dominio quaternion candidato. Hace falta resolver la regla CCM antes de remapear en Blender. Global 67%; hito 04 92%." },
-    { tag: "VBR", title: "CCM del CTD corporal cae íntegro en slots quaternion candidatos", text: "En 825 VBR no vacíos, 27.079/27.079 bytes indexan slots tipo Quaternion bajo el orden candidato ChannelToDofIds→RigAsset. 27.071 son dinámicos y 8 constantes en 3 recursos; 820/825 mapas forman prefijos de valores únicos desde 0. Neutral y C7FD también mapean a canales Q. Apoya un modelo ordinal quaternion, pero el orden y la operación de CCM siguen sin validar en runtime. Global 67%; hito 04 92%." },
+    { tag: "VBR", title: "El rango CCM no distingue quaternion de ConstantPalette", text: "Los 27.079 bytes de 825 mapas del CTD corporal son menores tanto que la cuenta quaternion total como que el tamaño de su ConstantPalette; 27.071 también caben en Q dinámico. El mapeo por orden candidato y la hipótesis de índice de paleta son ambos compatibles por rango, sin probar ninguno. Global 67%; hito 04 92%." },
     { tag: "VBR", title: "Las excepciones CCM se concentran en seis parejas CTD/DofSetList", text: "En 8.321 VBR, 257.542 de 257.710 bytes no vacíos caben en ambos rangos; 130 solo en CTD y 38 solo en paleta. Esas 168 excepciones están en 6 de 24 parejas; 0 bytes quedan fuera de ambos. Los 27.079 bytes del CTD corporal objetivo caben en ambos. El rango no prueba semántica ni consumo. Global 67%; hito 04 92%." },
     { tag: "VBR", title: "Los bytes CCM caen en 0–44 bajo el orden candidato", text: "En 846 VBR, 21 mapas están vacíos y los 27.079 bytes restantes valen 0–44; ninguno cae en los rangos candidatos V3 93–107 o Float 108–115. Debilita que CCM sea un índice genérico de los 116 canales, pero no descarta un mapa quaternion u otro dominio. Global 67%, hito 04 92%." },
     { tag: "VBR", title: "CCM no copia la lista de índices de paleta posterior", text: "En neutral, 7 de 21 valores CCM no aparecen en los 279 índices siguientes; en C7FD, faltan 14 de 26 en la lista de 146. Los conteos por multiplicidad tampoco cubren los prefijos. Se descarta solo la copia directa; otra gramática de CCM sigue pendiente. Global 67%, hito 04 92%." },
@@ -104,6 +104,7 @@ window.UFC_PROGRESS = {
     { tag: "SKEL", title: "Jerarquía del esqueleto reconstruida", text: "Los 552 joints tienen parentales; sus matrices world coinciden con la composición local × padre con error máximo 9,51e-7." }
   ],
   timeline: [
+    { date: "12 DIC 2026", tone: "codex", title: "Rango CCM ambiguo entre Q y ConstantPalette", text: "En 825 mapas corporales, los 27.079 bytes caben simultáneamente bajo el conteo quaternion total y ConstPaletteSize. El rango no valida Q ni demuestra índice de paleta; toca decodificar ConstChanMap. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "CCM repetidos no permiten fusionar curvas quaternion", text: "En neutral y C7FD, canales distintos comparten destinos CCM pero sus curvas difieren hasta 169,9° y 180°. Se descarta la fusión directa; la semántica del mapa y la pose original siguen pendientes. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "Cruce de CCM corporal con slots quaternion", text: "Los 27.079 bytes de 825 mapas indexan slots Quaternion candidatos; ocho apuntan a slots constantes y el resto a dinámicos. Es una hipótesis estática fuerte, aún sin playback. Global 67%; hito 04 92%." },
     { date: "11 DIC 2026", tone: "codex", title: "CCM agrupado en 24 parejas CTD/DofSetList", text: "Los 168 bytes que exceden uno de sus dos rangos se concentran en seis parejas; el CTD corporal objetivo tiene 27.079 bytes bajo ambos. Son límites numéricos, no una decodificación del mapa. Global 67%; hito 04 92%." },
